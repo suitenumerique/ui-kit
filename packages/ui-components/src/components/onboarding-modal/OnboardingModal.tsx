@@ -19,6 +19,7 @@ import {
   Button,
 } from ":/cunningham";
 import { useCunningham } from ":/components/provider";
+import { ExternalLink } from ":/icons";
 import clsx from "clsx";
 import { useResponsive } from ":/hooks/useResponsive";
 import { OnboardingStep } from "./types";
@@ -311,28 +312,42 @@ export const OnboardingModal = ({
     );
   }
 
-  const leftActions = footerLink ? (
-    <a
-      className="c__onboarding-modal__footer-link"
-      target="_blank"
-      href={footerLink.href}
-      onClick={(e) => {
-        if (footerLink.onClick) {
-          if (!footerLink.href) {
-            e.preventDefault();
-          }
-          footerLink.onClick();
-        }
-      }}
-    >
+  const footerLinkContent = footerLink && (
+    <>
       <span className="material-icons" aria-hidden="true">
         info
       </span>
       <span className="c__onboarding-modal__footer-link__label">
         {footerLink.label}
       </span>
+    </>
+  );
+
+  // Without href this is an action, not a navigation: a link would not be
+  // focusable nor announced as a link.
+  const leftActions = !footerLink ? undefined : footerLink.href ? (
+    <a
+      className="c__onboarding-modal__footer-link"
+      href={footerLink.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={footerLink.onClick}
+    >
+      {footerLinkContent}
+      <ExternalLink size="small" aria-hidden="true" />
+      <span className="c__offscreen">
+        {` ${t("components.onboarding.newWindow")}`}
+      </span>
     </a>
-  ) : undefined;
+  ) : (
+    <button
+      type="button"
+      className="c__onboarding-modal__footer-link c__onboarding-modal__footer-link--button"
+      onClick={footerLink.onClick}
+    >
+      {footerLinkContent}
+    </button>
+  );
 
   // The step list is hidden on small screens: this replaces it.
   const mobileStep = activeStep && (
