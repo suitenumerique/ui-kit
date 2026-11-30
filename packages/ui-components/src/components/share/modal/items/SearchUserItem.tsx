@@ -2,6 +2,8 @@ import { UserRow } from ":/components/users/rows/UserRow";
 import { useCunningham } from ":/components/provider";
 import { UserData } from ":/components/share/types.ts";
 import { QuickSearchItemTemplate } from ":/components/quick-search";
+import { IconSize } from ":/components/icon";
+import { Plus } from ":/icons";
 
 type SearchUserItemProps<UserType> = {
   user: UserData<UserType>;
@@ -29,9 +31,7 @@ export const SearchUserItem = <UserType,>({
                 : "components.share.item.add",
             )}
           </span>
-          <span className="material-icons" aria-hidden="true">
-            add
-          </span>
+          <Plus size={IconSize.SMALL} aria-hidden="true" />
         </div>
       }
     />

@@ -61,7 +61,7 @@ describe("ShareModal accessibility", () => {
     expect(
       screen
         .getByRole("button", { name: "Show more members" })
-        .querySelector(".material-icons"),
+        .querySelector("svg"),
     ).toHaveAttribute("aria-hidden", "true");
     expect(
       screen
@@ -71,7 +71,7 @@ describe("ShareModal accessibility", () => {
     expect(
       screen
         .getByRole("button", { name: "Copy link" })
-        .querySelector(".material-icons"),
+        .querySelector("svg"),
     ).toHaveAttribute("aria-hidden", "true");
   });
 
@@ -85,7 +85,7 @@ describe("ShareModal accessibility", () => {
 
     await user.type(searchInput(), "ali");
     const result = await screen.findByTestId("search-user-item");
-    expect(result.querySelector(".material-icons")).toHaveAttribute(
+    expect(result.querySelector("svg")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
@@ -98,7 +98,7 @@ describe("ShareModal accessibility", () => {
     expect(
       screen
         .getByRole("button", { name: "Remove Alice Martin" })
-        .querySelector(".material-icons"),
+        .querySelector("svg"),
     ).toHaveAttribute("aria-hidden", "true");
 
     await waitFor(() => {

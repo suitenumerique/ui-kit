@@ -1,5 +1,7 @@
 import { Button } from ":/cunningham";
 import { useCunningham } from ":/components/provider";
+import { IconSize } from ":/components/icon";
+import { ArrowDown } from ":/icons";
 
 type ShowMoreButtonProps = {
   show: boolean;
@@ -21,11 +23,7 @@ export const ShowMoreButton = ({
       <Button
         variant="tertiary"
         size="small"
-        icon={
-          <span className="material-icons" aria-hidden="true">
-            arrow_downward
-          </span>
-        }
+        icon={<ArrowDown size={IconSize.SMALL} aria-hidden="true" />}
         onClick={onShowMore}
         aria-label={label}
       >

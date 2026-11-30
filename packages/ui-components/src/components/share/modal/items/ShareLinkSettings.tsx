@@ -20,7 +20,7 @@ import {
   PublicIcon,
   RestrictedIcon,
 } from "./share-modal-icons";
-import { IconSize } from ":/components/icon";
+import { Icon, IconSize } from ":/components/icon";
 import { ChevronDown, ChevronUp } from ":/icons";
 import {
   getLinkExpirationOption,
@@ -198,9 +198,11 @@ export const ShareLinkSettings = ({
               }}
             >
               {selectedLinkReachChoice?.label}
-              <span className="material-icons" aria-hidden="true">
-                {linkReachDropdown.isOpen ? "arrow_drop_up" : "arrow_drop_down"}
-              </span>
+              <Icon
+                name={
+                  linkReachDropdown.isOpen ? "arrow_drop_up" : "arrow_drop_down"
+                }
+              />
             </Button>
           </DropdownMenu>
         ) : (

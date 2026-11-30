@@ -1,5 +1,7 @@
 import { Button } from ":/cunningham";
 import { useCunningham } from ":/components/provider";
+import { IconSize } from ":/components/icon";
+import { XMark } from ":/icons";
 import { ReactNode, useState } from "react";
 import { DropdownMenuOption } from "../../dropdown-menu";
 import { AccessRoleDropdown } from "../access/AccessRoleDropdown";
@@ -86,11 +88,7 @@ export const InvitationUserSelectorItem = <UserType,>({
         color="neutral"
         size="nano"
         onClick={() => onRemoveUser?.(user)}
-        icon={
-          <span className="material-icons" aria-hidden="true">
-            close
-          </span>
-        }
+        icon={<XMark size={IconSize.SMALL} aria-hidden="true" />}
         aria-label={t("components.share.access.remove_user", {
           name: displayName,
         })}
