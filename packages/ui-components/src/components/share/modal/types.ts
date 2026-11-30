@@ -14,10 +14,11 @@ import type { CustomTranslations } from ":/hooks/useCustomTranslations";
 
 export type ShareModalInvitationProps<UserType, InvitationType> = {
   invitations?: InvitationData<UserType, InvitationType>[];
+  /** Return a promise to announce the change only once it succeeds. */
   onUpdateInvitation?: (
     invitation: InvitationData<UserType, InvitationType>,
     role: string,
-  ) => void;
+  ) => void | Promise<unknown>;
   onDeleteInvitation?: (
     invitation: InvitationData<UserType, InvitationType>,
   ) => void;
@@ -34,10 +35,11 @@ export type ShareModalAccessProps<UserType, AccessType> = {
   hasNextMembers?: boolean;
   onLoadNextMembers?: () => void;
   onDeleteAccess?: (access: AccessData<UserType, AccessType>) => void;
+  /** Return a promise to announce the change only once it succeeds. */
   onUpdateAccess?: (
     access: AccessData<UserType, AccessType>,
     role: string,
-  ) => void;
+  ) => void | Promise<unknown>;
   accessRoleTopMessage?: (
     access: AccessData<UserType, AccessType>,
   ) => string | ReactNode | undefined;

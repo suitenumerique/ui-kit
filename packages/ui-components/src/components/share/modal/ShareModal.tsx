@@ -121,6 +121,13 @@ export const ShareModal = <
       setAnnouncement(message);
     }, 250);
   };
+  // A rejected promise means the app failed and reports the error itself.
+  const announceOnSuccess = (result: unknown, message: string) => {
+    Promise.resolve(result).then(
+      () => announce(message),
+      () => undefined,
+    );
+  };
   useEffect(
     () => () => {
       if (announceTimeoutRef.current !== null) {
@@ -161,9 +168,10 @@ export const ShareModal = <
     role: string,
   ) => {
     if (!props.onUpdateInvitation || invitation.role === role) return;
-    props.onUpdateInvitation(invitation, role);
+    const result = props.onUpdateInvitation(invitation, role);
     const roleLabel = getRoleLabel(props.invitationRoles ?? [], role) ?? role;
-    announce(
+    announceOnSuccess(
+      result,
       t("components.share.access.role_changed", {
         name: invitation.email,
         role: roleLabel,
@@ -176,11 +184,12 @@ export const ShareModal = <
   ) => {
     const roleKey = props.accessRoleKey ?? "role";
     if (!props.onUpdateAccess || access[roleKey] === role) return;
-    props.onUpdateAccess(access, role);
+    const result = props.onUpdateAccess(access, role);
     const accessRoles =
       props.getAccessRoles?.(access) ?? props.invitationRoles ?? [];
     const roleLabel = getRoleLabel(accessRoles, role) ?? role;
-    announce(
+    announceOnSuccess(
+      result,
       t("components.share.access.role_changed", {
         name: getUserDisplayName(access.user),
         role: roleLabel,

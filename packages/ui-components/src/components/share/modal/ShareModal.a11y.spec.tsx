@@ -280,6 +280,36 @@ describe("ShareModal accessibility", () => {
     });
   });
 
+  describe("when the app returns a promise", () => {
+    const flush = async () => {
+      await act(async () => {});
+      act(() => vi.runOnlyPendingTimers());
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
+
+    it("stays silent when the app fails to change a role", async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(
+        <Harness
+          onUpdateAccess={vi.fn().mockRejectedValue(new Error("server"))}
+        />,
+      );
+
+      await user.click(
+        screen.getByRole("button", {
+          name: "Change role for Alice Martin, currently Reader",
+        }),
+      );
+      await user.click(screen.getByRole("menuitem", { name: "Editor" }));
+      await flush();
+
+      expect(screen.getByRole("status")).toHaveTextContent("");
+    });
+  });
+
   it("moves focus to the next request after an action", async () => {
     const user = userEvent.setup();
     render(<RequestsHarness requests={[germain, hugo]} />);
