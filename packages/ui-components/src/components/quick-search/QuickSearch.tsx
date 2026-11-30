@@ -15,11 +15,13 @@ export type QuickSearchProps = {
 };
 
 // cmdk cancels every Enter that reaches its root, which blocks buttons and
-// menus rendered inside it. Only the search input needs cmdk's Enter.
+// menus rendered inside it. Only a search input, cmdk's or a custom one passed
+// through `inputContent`, needs cmdk's Enter.
 const keepEnterOnControls = (event: KeyboardEvent<HTMLDivElement>) => {
   if (
     event.key === "Enter" &&
-    !(event.target as HTMLElement).hasAttribute("cmdk-input")
+    !(event.target instanceof HTMLInputElement) &&
+    !(event.target instanceof HTMLTextAreaElement)
   ) {
     event.stopPropagation();
   }
