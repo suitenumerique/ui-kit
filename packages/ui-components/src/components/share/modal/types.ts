@@ -73,13 +73,15 @@ export type ShareModalAccessProps<UserType, AccessType> = {
 
 export type ShareModalAccessRequestProps<UserType, AccessRequestType> = {
   accessRequests?: AccessRequestData<UserType, AccessRequestType>[];
+  /** Return a promise to announce the acceptance only once it succeeds. */
   onAcceptAccessRequest?: (
     request: AccessRequestData<UserType, AccessRequestType>,
     role: string,
-  ) => void;
+  ) => void | Promise<unknown>;
+  /** Return a promise to announce the rejection only once it succeeds. */
   onRejectAccessRequest?: (
     request: AccessRequestData<UserType, AccessRequestType>,
-  ) => void;
+  ) => void | Promise<unknown>;
   hasNextAccessRequests?: boolean;
   onLoadNextAccessRequests?: () => void;
 };

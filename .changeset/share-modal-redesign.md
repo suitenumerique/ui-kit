@@ -22,7 +22,7 @@ Accessibility:
 
 - Section titles are level 3 headings, and `membersTitle` is rendered inside one.
 - Role, remove, and "Show more" buttons name what they act on, for example "Change role for Alice Martin, currently Reader", "Remove Alice Martin", and "Show more members".
-- A polite live region announces pending selection changes, role changes, and handled access requests.
+- A polite live region announces pending selection changes, role changes, and handled access requests. When `onUpdateAccess`, `onUpdateInvitation`, `onAcceptAccessRequest`, or `onRejectAccessRequest` returns a promise, the announcement waits for it and is skipped if it rejects.
 - Focus returns to the search input after adding or removing a pending user.
 - Decorative icons next to a text label are hidden from assistive technologies.
 - Enter activates buttons and menus rendered inside `QuickSearch`, such as chip removal, request actions, and role menus. cmdk used to cancel it everywhere but in the search input.

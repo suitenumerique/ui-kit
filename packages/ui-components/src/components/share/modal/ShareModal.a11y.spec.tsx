@@ -290,6 +290,49 @@ describe("ShareModal accessibility", () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
     });
 
+    it("announces an accepted request once the app succeeds", async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      let succeed = () => {};
+      const onAcceptAccessRequest = vi.fn(
+        () => new Promise<void>((resolve) => (succeed = resolve)),
+      );
+      render(
+        <Harness
+          accessRequests={[germain]}
+          onAcceptAccessRequest={onAcceptAccessRequest}
+        />,
+      );
+
+      await user.click(
+        screen.getByRole("button", { name: "Accept request from Germain Dupond" }),
+      );
+      await flush();
+      expect(screen.getByRole("status")).toHaveTextContent("");
+
+      succeed();
+      await flush();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Access request from Germain Dupond accepted",
+      );
+    });
+
+    it("stays silent when the app fails to reject a request", async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(
+        <Harness
+          accessRequests={[germain]}
+          onRejectAccessRequest={vi.fn().mockRejectedValue(new Error("server"))}
+        />,
+      );
+
+      await user.click(
+        screen.getByRole("button", { name: "Reject request from Germain Dupond" }),
+      );
+      await flush();
+
+      expect(screen.getByRole("status")).toHaveTextContent("");
+    });
+
     it("stays silent when the app fails to change a role", async () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       render(

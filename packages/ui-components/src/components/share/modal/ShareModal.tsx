@@ -203,8 +203,8 @@ export const ShareModal = <
   ) => {
     if (!props.onAcceptAccessRequest) return;
     requestFocus.track(request.id);
-    props.onAcceptAccessRequest(request, role);
-    announce(
+    announceOnSuccess(
+      props.onAcceptAccessRequest(request, role),
       t("components.share.access_requests.accepted", {
         name: getUserDisplayName(request.user),
       }),
@@ -215,8 +215,8 @@ export const ShareModal = <
   ) => {
     if (!props.onRejectAccessRequest) return;
     requestFocus.track(request.id);
-    props.onRejectAccessRequest(request);
-    announce(
+    announceOnSuccess(
+      props.onRejectAccessRequest(request),
       t("components.share.access_requests.rejected", {
         name: getUserDisplayName(request.user),
       }),

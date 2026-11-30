@@ -316,9 +316,12 @@ once your backend has accepted or rejected it. Focus then moves to the next
 request, else the previous one, else the search field. If you keep the request
 in the list, focus stays where it was.
 
-The acceptance or rejection is announced to screen readers on click. If your
-backend fails, keep the request in the list and show the error yourself, for
-example with a toast.
+Return a promise from the callback, as in the example below: the acceptance or
+rejection is announced to screen readers once it resolves. If it rejects, the
+modal stays silent; keep the request in the list and show the error yourself,
+for example with a toast. A callback that returns nothing is announced on
+click. Role changes (`onUpdateAccess`, `onUpdateInvitation`) follow the same
+rule.
 
 ```tsx
 <ShareModal
