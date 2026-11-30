@@ -206,6 +206,21 @@ test.describe("ShareModal import contacts seam", () => {
     await expect(importModalDescription(page)).toBeVisible();
   });
 
+  test("keeps the members actions on the right without a title", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<TestShareModal allowFileImport membersCount={0} />);
+
+    const row = await page.locator(".c__share-modal__members-title").boundingBox();
+    const action = await page
+      .getByRole("button", { name: "More actions" })
+      .boundingBox();
+
+    expect(row && action).toBeTruthy();
+    expect(row!.x + row!.width - (action!.x + action!.width)).toBeLessThan(2);
+  });
+
   test("resets the import modal state after a successful import", async ({
     mount,
     page,

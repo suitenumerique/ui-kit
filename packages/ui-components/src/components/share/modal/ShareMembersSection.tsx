@@ -53,7 +53,11 @@ export const ShareMembersSection = <UserType, AccessType>({
     <div className="c__share-modal__members" data-testid="members-list">
       <div className="c__share-modal__members-title">
         {title ? <h3>{title}</h3> : null}
-        {headerAction}
+        {headerAction ? (
+          <div className="c__share-modal__members-title__action">
+            {headerAction}
+          </div>
+        ) : null}
       </div>
       {members.map((member) => (
         <Fragment key={member.id}>

@@ -53,6 +53,10 @@ $md: map.get($themes, "default", "globals", "breakpoints", "md");
   justify-content: space-between;
 }
 
+.c__share-modal__members-title__action {
+  margin-left: auto;
+}
+
 .c__share-member-item {
   .c__quick-search-item-template {
     padding-left: 0;
