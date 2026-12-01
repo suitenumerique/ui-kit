@@ -5,6 +5,7 @@ import {
   GlobalWorkerOptions,  
   AnnotationEditorType,
   AnnotationEditorParamsType,
+  PDFDocumentProxy,
 } from "pdfjs-dist";
 import {  
   PDFViewer,  
@@ -15,7 +16,8 @@ import {
   DEFAULT_PDF_WORKER_SRC,  
   DEFAULT_PDF_ASSETS_URL,  
 } from "../pdf-preview/pdfConsts";  
-import "pdfjs-dist/web/pdf_viewer.css";  
+import "pdfjs-dist/web/pdf_viewer.css";
+import { Button } from ":/cunningham";
   
 interface PdfEditorProps {  
   src: string;  
@@ -35,13 +37,21 @@ export function PdfEditor({
   const containerRef = useRef<HTMLDivElement>(null);  
   const viewerRef = useRef<PDFViewer | null>(null);
   const eventBusRef = useRef<EventBus | null>(null);
+  const pdfDocumentRef = useRef<PDFDocumentProxy | null>(null);
+  // Bytes of the last saved PDF: once set, the viewer reloads from them.
+  // They are tied to their src, so opening another file shows that file.
+  const [savedPdf, setSavedPdf] = useState<{
+    src: string;
+    data: Uint8Array;
+  } | null>(null);
+  const savedPdfData = savedPdf?.src === src ? savedPdf.data : null;
   
   // Initial state: NONE (read-only, no editing tool active)  
   const [editorMode, setEditorMode] = useState<EditorMode>(  
     AnnotationEditorType.NONE  
   );  
   // Buttons stay disabled until the AnnotationEditorUIManager exists  
-  const [editorReady, setEditorReady] = useState(false);  
+  const [editorReady, setEditorReady] = useState(false);
   
   useEffect(() => {  
     const container = containerRef.current;  
@@ -77,7 +87,10 @@ export function PdfEditor({
     });  
   
     const loadingTask = getDocument({  
-      url: src,  
+      // pdf.js ignores `url` as soon as `data` is set (even an empty array).
+      // It transfers `data` to the worker, so it gets a copy: the state
+      // must stay usable if the effect runs again.
+      ...(savedPdfData ? { data: savedPdfData.slice() } : { url: src }),
       cMapUrl: `${pdfAssetsUrl}cmaps/`,  
       cMapPacked: true,  
       iccUrl: `${pdfAssetsUrl}iccs/`,  
@@ -89,10 +102,11 @@ export function PdfEditor({
   
     (async () => {  
       try {  
-        const pdfDocument = await loadingTask.promise;  
-        if (!cancelled) {  
-          pdfViewer.setDocument(pdfDocument);  
-        }  
+        const pdfDocument = await loadingTask.promise;
+        if (!cancelled) {
+          pdfDocumentRef.current = pdfDocument;
+          pdfViewer.setDocument(pdfDocument);
+        }
       } catch (error) {  
         if (!cancelled)  
           console.error("PDF loading error:", error);  
@@ -103,13 +117,20 @@ export function PdfEditor({
       cancelled = true;  
       viewerRef.current = null;
       eventBusRef.current = null;
-      setEditorReady(false);  
+      pdfDocumentRef.current = null;
+      setEditorReady(false);
       // @ts-expect-error pdf.js accepts null to reset the viewer  
       pdfViewer.setDocument(null); // reset view + destroy UIManager  
       abortController.abort();     // disconnect ResizeObserver + watchScroll  
       loadingTask.destroy();       // abort network + terminate the worker  
     };  
-  }, [src, pdfWorkerSrc, pdfAssetsUrl]);  
+  }, [src, pdfWorkerSrc, pdfAssetsUrl, savedPdfData]);
+
+  /** Bake the annotations into the PDF, then reload the viewer with it. */
+  const saveAnnotatedPdf = async () => {
+    const bytes = await pdfDocumentRef.current?.saveDocument();
+    if (bytes) setSavedPdf({ src, data: bytes });
+  };
   
   /** Toggle a mode: clicking the active button again returns to NONE. */  
   const toggleMode = (mode: EditorMode) => {  
@@ -140,7 +161,7 @@ export function PdfEditor({
   
   return (  
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column" }}>  
-      <div style={{ display: "flex", gap: 8, padding: 8 }}>  
+      <div style={{ display: "flex", gap: 8, padding: 8 }}>
         {buttons.map(({ label, mode }) => (  
           <button  
             key={mode}  
@@ -158,6 +179,15 @@ export function PdfEditor({
         {editorMode === AnnotationEditorType.STAMP && (
           <button onClick={addImage}>Add image</button>
         )}
+        <Button
+          variant="secondary"
+          color="neutral"
+          size="small"
+          disabled={!editorReady}
+          onClick={saveAnnotatedPdf}
+        >
+          Save Annotated PDF
+        </Button>
       </div>
   
       {/* pdf.js requires an absolutely positioned container: this relative
