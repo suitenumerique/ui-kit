@@ -1,7 +1,6 @@
 import mimeCalc from ":/assets/files/icons/mime-calc.svg";
-// Both are the same icon, but we keep both for now until the v2 of icons.
 import mimeDoc from ":/assets/files/icons/mime-doc.svg";
-import mimeDocs from ":/assets/files/icons/mime-doc.svg";
+import mimeDocs from ":/assets/files/icons/mime-docs.svg";
 import mimeImage from ":/assets/files/icons/mime-image.svg";
 import mimeOther from ":/assets/files/icons/mime-other.svg";
 import mimePdf from ":/assets/files/icons/mime-pdf.svg";

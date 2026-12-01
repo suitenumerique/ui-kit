@@ -45,7 +45,9 @@ test("Uses the mini folder asset in the header and preserves the dotted name", a
     );
   });
   expect(paths).toEqual(
-    [...folderMiniSvg.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]),
+    [...folderMiniSvg.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)].map(
+      (match) => match[1],
+    ),
   );
   await expect(page.locator(`${deniedState} img`)).toBeVisible();
 });
