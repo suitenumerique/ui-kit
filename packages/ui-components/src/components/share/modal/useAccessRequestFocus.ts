@@ -6,9 +6,16 @@ export const ACCESS_REQUEST_ACTION_CLASS =
   "c__share-access-request-item__action";
 
 /**
- * After the app removes the acted-on request, moves focus to the next
- * request, else the previous one, else `onEmptied`, but only if focus was
- * lost with that row.
+ * Keeps keyboard focus in the access-request list.
+ *
+ * `track(id)` records the request just accepted or rejected, and its
+ * position. The app removes that request later, on its own schedule. Once
+ * it is gone, focus moves to the request that took its place, or to the
+ * previous one if it was the last. If none remain, `onEmptied` runs. The
+ * modal uses it to focus the search field.
+ *
+ * Focus stays put when the user has already moved it to another control
+ * that is still on the page.
  */
 export const useAccessRequestFocus = (
   requests: { id: string }[],
