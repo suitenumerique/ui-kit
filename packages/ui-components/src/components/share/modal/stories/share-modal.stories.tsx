@@ -240,6 +240,15 @@ export const DefaultReadOnly = {
 };
 
 /**
+ * One pending access request above the invitations. Pick a role on the row,
+ * then accept or reject it: the mock app removes the request, and focus moves
+ * to the search field once no request is left.
+ */
+export const AccessRequests = {
+  render: () => <ShareModalExample />,
+};
+
+/**
  * A working `onImportContacts` flow: open the "..." menu on the members title,
  * import a two-column CSV/XLSX file, and a mock backend "processes" it for
  * 1 s before refreshing the lists — each row of the file is randomly
