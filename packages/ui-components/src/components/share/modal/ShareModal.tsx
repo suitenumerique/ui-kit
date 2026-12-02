@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PropsWithChildren } from "react";
+import { useState, type PropsWithChildren } from "react";
 import { Modal, ModalSize } from ":/cunningham";
 import { useCunningham } from ":/components/provider";
 import { QuickSearch } from ":/components/quick-search";
@@ -16,6 +16,7 @@ import { useShareSearch } from "./useShareSearch";
 import { useShareImport } from "./useShareImport";
 import { useShareModalLayout } from "./useShareModalLayout";
 import { useAccessRequestFocus } from "./useAccessRequestFocus";
+import { useShareAnnouncement } from "./useShareAnnouncement";
 import {
   getShareModalVisibility,
   ShareModalVisibilityMode,
@@ -108,34 +109,7 @@ export const ShareModal = <
   });
   const searchPlaceholder =
     props.searchPlaceholder ?? t("components.share.user.placeholder");
-  const [announcement, setAnnouncement] = useState("");
-  const announceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // The menu close announcement can swallow a message set in the same turn.
-  const announce = (message: string) => {
-    if (announceTimeoutRef.current !== null) {
-      clearTimeout(announceTimeoutRef.current);
-    }
-    setAnnouncement("");
-    announceTimeoutRef.current = setTimeout(() => {
-      announceTimeoutRef.current = null;
-      setAnnouncement(message);
-    }, 250);
-  };
-  // A rejected promise means the app failed and reports the error itself.
-  const announceOnSuccess = (result: unknown, message: string) => {
-    Promise.resolve(result).then(
-      () => announce(message),
-      () => undefined,
-    );
-  };
-  useEffect(
-    () => () => {
-      if (announceTimeoutRef.current !== null) {
-        clearTimeout(announceTimeoutRef.current);
-      }
-    },
-    [],
-  );
+  const { announcement, announce, announceOnSuccess } = useShareAnnouncement();
   const focusSearchInput = () => {
     requestAnimationFrame(() => {
       layout.searchField
