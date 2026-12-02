@@ -59,7 +59,7 @@ export const ShareAccessRequestItem = <UserType, AccessRequestType>({
         }
         alwaysShowRight={true}
         right={
-          <div className="c__share-member-item__right">
+          <div className="c__share-member-item__right c__share-access-request-item__actions">
             <AccessRoleDropdown
               roles={roles}
               selectedRole={role}
