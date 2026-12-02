@@ -15,9 +15,8 @@ const folder: FilePreviewType = {
   isFolderAccessDenied: true,
 };
 
-const folderMiniSvg = readFileSync(
-  new URL("../../src/assets/files/icons/mime-folder-mini.svg", import.meta.url),
-  "utf8",
+const folderMiniPng = readFileSync(
+  new URL("../../src/assets/files/icons/mime-folder-mini.png", import.meta.url),
 );
 
 const deniedState = ".file-preview-no-access";
@@ -36,19 +35,12 @@ test("Uses the mini folder asset in the header and preserves the dotted name", a
 
   const icon = page.locator(".file-preview__title-wrapper img");
   await expect(icon).toBeVisible();
-  // Compare SVG geometry, so this works with both inlined assets and hashed URLs.
-  const paths = await icon.evaluate(async (image: HTMLImageElement) => {
-    const svg = await (await fetch(image.src)).text();
-    const document = new DOMParser().parseFromString(svg, "image/svg+xml");
-    return [...document.querySelectorAll("path")].map((path) =>
-      path.getAttribute("d"),
-    );
+  // Compare the image bytes, so this works with both inlined assets and hashed URLs.
+  const bytes = await icon.evaluate(async (image: HTMLImageElement) => {
+    const response = await fetch(image.src);
+    return [...new Uint8Array(await response.arrayBuffer())];
   });
-  expect(paths).toEqual(
-    [...folderMiniSvg.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)].map(
-      (match) => match[1],
-    ),
-  );
+  expect(Buffer.from(bytes)).toEqual(folderMiniPng);
   await expect(page.locator(`${deniedState} img`)).toBeVisible();
 });
 

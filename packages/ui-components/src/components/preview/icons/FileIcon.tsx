@@ -22,7 +22,7 @@ export const FileIcon = ({
   const category = file.isFolderAccessDenied
     ? MimeCategory.DENIED
     : getMimeCategory(file.mimetype, getExtensionFromName(file.title));
-  const icon = ICONS[type][category];
+  const icon = ICONS[type][category] ?? ICONS[type][MimeCategory.OTHER];
   return <FileIconContent icon={icon} size={size} />;
 };
 

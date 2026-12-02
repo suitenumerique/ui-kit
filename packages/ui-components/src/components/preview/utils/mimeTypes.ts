@@ -1,32 +1,30 @@
-import mimeCalc from ":/assets/files/icons/mime-calc.svg";
-import mimeDoc from ":/assets/files/icons/mime-doc.svg";
-import mimeDocs from ":/assets/files/icons/mime-docs.svg";
-import mimeImage from ":/assets/files/icons/mime-image.svg";
-import mimeOther from ":/assets/files/icons/mime-other.svg";
-import mimePdf from ":/assets/files/icons/mime-pdf.svg";
-import mimePowerpoint from ":/assets/files/icons/mime-powerpoint.svg";
-import mimeAudio from ":/assets/files/icons/mime-audio.svg";
-import mimeVideo from ":/assets/files/icons/mime-video.svg";
-import mimeSQLite from ":/assets/files/icons/mime-sqlite.svg";
-import mimeGrist from ":/assets/files/icons/mime-grist.svg";
+import mimeCalc from ":/assets/files/icons/mime-calc.png";
+import mimeDoc from ":/assets/files/icons/mime-doc.png";
+import mimeDocs from ":/assets/files/icons/mime-docs.png";
+import mimeImage from ":/assets/files/icons/mime-image.png";
+import mimeOther from ":/assets/files/icons/mime-other.png";
+import mimePdf from ":/assets/files/icons/mime-pdf.png";
+import mimePowerpoint from ":/assets/files/icons/mime-powerpoint.png";
+import mimeAudio from ":/assets/files/icons/mime-audio.png";
+import mimeVideo from ":/assets/files/icons/mime-video.png";
+import mimeGrist from ":/assets/files/icons/mime-grist.png";
 
-import mimeCalcMini from ":/assets/files/icons/mime-calc-mini.svg";
-import mimeDocMini from ":/assets/files/icons/mime-doc-mini.svg";
-import mimeDocsMini from ":/assets/files/icons/mime-docs-mini.svg";
-import mimeImageMini from ":/assets/files/icons/mime-image-mini.svg";
-import mimeOtherMini from ":/assets/files/icons/mime-other-mini.svg";
-import mimePdfMini from ":/assets/files/icons/mime-pdf-mini.svg";
-import mimePowerpointMini from ":/assets/files/icons/mime-powerpoint-mini.svg";
-import mimeAudioMini from ":/assets/files/icons/mime-audio-mini.svg";
-import mimeVideoMini from ":/assets/files/icons/mime-video-mini.svg";
-import mimeArchiveMini from ":/assets/files/icons/mime-archive-mini.svg";
+import mimeCalcMini from ":/assets/files/icons/mime-calc-mini.png";
+import mimeDocMini from ":/assets/files/icons/mime-doc-mini.png";
+import mimeDocsMini from ":/assets/files/icons/mime-docs-mini.png";
+import mimeImageMini from ":/assets/files/icons/mime-image-mini.png";
+import mimeOtherMini from ":/assets/files/icons/mime-other-mini.png";
+import mimePdfMini from ":/assets/files/icons/mime-pdf-mini.png";
+import mimePowerpointMini from ":/assets/files/icons/mime-powerpoint-mini.png";
+import mimeAudioMini from ":/assets/files/icons/mime-audio-mini.png";
+import mimeVideoMini from ":/assets/files/icons/mime-video-mini.png";
+import mimeArchiveMini from ":/assets/files/icons/mime-archive-mini.png";
 import mimeSuspicious from ":/assets/files/icons/suspicious_file.svg";
-import mimeSQLiteMini from ":/assets/files/icons/mime-sqlite-mini.svg";
-import mimeGristMini from ":/assets/files/icons/mime-grist-mini.svg";
+import mimeGristMini from ":/assets/files/icons/mime-grist-mini.png";
 
-import mimeArchive from ":/assets/files/icons/mime-archive.svg";
-import mimeFolderDenied from ":/assets/files/icons/mime-folder-restricted.svg";
-import mimeFolderDeniedMini from ":/assets/files/icons/mime-folder-mini.svg";
+import mimeArchive from ":/assets/files/icons/mime-archive.png";
+import mimeFolderDenied from ":/assets/files/icons/mime-folder-restricted.png";
+import mimeFolderDeniedMini from ":/assets/files/icons/mime-folder-mini.png";
 import { getExtensionFromName } from "./getExtensionFromName";
 
 export enum MimeCategory {
@@ -46,7 +44,10 @@ export enum MimeCategory {
   DENIED = "denied",
 }
 
-export const ICONS = {
+export const ICONS: Record<
+  "mini" | "normal",
+  Partial<Record<MimeCategory, string>> & Record<MimeCategory.OTHER, string>
+> = {
   mini: {
     [MimeCategory.DOCS]: mimeDocsMini,
     [MimeCategory.CALC]: mimeCalcMini,
@@ -59,7 +60,6 @@ export const ICONS = {
     [MimeCategory.VIDEO]: mimeVideoMini,
     [MimeCategory.ARCHIVE]: mimeArchiveMini,
     [MimeCategory.SUSPICIOUS]: mimeSuspicious,
-    [MimeCategory.SQLITE]: mimeSQLiteMini,
     [MimeCategory.GRIST]: mimeGristMini,
     [MimeCategory.DENIED]: mimeFolderDeniedMini,
   },
@@ -75,7 +75,6 @@ export const ICONS = {
     [MimeCategory.VIDEO]: mimeVideo,
     [MimeCategory.ARCHIVE]: mimeArchive,
     [MimeCategory.SUSPICIOUS]: mimeSuspicious,
-    [MimeCategory.SQLITE]: mimeSQLite,
     [MimeCategory.GRIST]: mimeGrist,
     [MimeCategory.DENIED]: mimeFolderDenied,
   },
