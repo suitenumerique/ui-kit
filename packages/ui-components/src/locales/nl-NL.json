@@ -215,7 +215,6 @@
         "close": "Sluiten",
         "requestAccess": "Toegang aanvragen",
         "requestSent": "Verzoek verzonden",
-        "alreadyRequested": "Toegang al aangevraagd",
         "requestError": "Er is een onverwachte fout opgetreden bij het aanvragen van toegang. Probeer het later opnieuw."
       },
       "unsupported": {

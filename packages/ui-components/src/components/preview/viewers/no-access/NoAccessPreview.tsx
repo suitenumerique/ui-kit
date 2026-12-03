@@ -2,12 +2,11 @@ import { useState } from "react";
 import { Button } from ":/cunningham";
 import { BubbleText } from ":/components/icon/icons/BubbleText";
 import { useCustomTranslations } from ":/hooks/useCustomTranslations";
-import type { TranslationKey } from ":/types/translations";
 import { useToastProvider } from ":/components/toast/ToastProvider";
 import { VariantType } from ":/utils/VariantUtils";
 import { PreviewMessage } from "../../components/preview-message/PreviewMessage";
 import { FileIcon } from "../../icons/FileIcon";
-import { FilePreviewType, RequestAccessState } from "../../types";
+import { FilePreviewType } from "../../types";
 import { IconSize } from ":/components/icon";
 
 interface NoAccessPreviewProps {
@@ -16,12 +15,6 @@ interface NoAccessPreviewProps {
   hideCloseButton?: boolean;
   onRequestAccess?: (file: FilePreviewType) => Promise<void>;
 }
-
-const requestAccessLabel: Record<RequestAccessState, TranslationKey> = {
-  sent: "components.filePreview.folderAccessDenied.requestSent",
-  "already-requested":
-    "components.filePreview.folderAccessDenied.alreadyRequested",
-};
 
 export const NoAccessPreview = ({
   file,
@@ -85,7 +78,7 @@ export const NoAccessPreview = ({
                 >
                   {t(
                     file.requestAccessState
-                      ? requestAccessLabel[file.requestAccessState]
+                      ? "components.filePreview.folderAccessDenied.requestSent"
                       : "components.filePreview.folderAccessDenied.requestAccess",
                   )}
                 </Button>

@@ -1,4 +1,4 @@
-export type RequestAccessState = "sent" | "already-requested";
+export type RequestAccessState = undefined | "requested";
 
 export type FilePreviewType = {
   id: string;
