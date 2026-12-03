@@ -1,4 +1,5 @@
 import { fn } from "@storybook/test";
+import { sleep } from ":/utils";
 import type { Meta, StoryObj } from "@storybook/react";
 import {
   Title,
@@ -162,6 +163,11 @@ import { Button } from ":/cunningham";
 const meta: Meta<typeof FilePreview> = {
   title: "Components/Preview/FilePreview",
   component: FilePreview,
+  decorators: [
+    // Force a full remount when switching stories so stateful components like
+    // FilePreview (which tracks fileAccessRequestedIds internally) start fresh.
+    (Story, { id }) => <Story key={id} />,
+  ],
   parameters: {
     layout: "fullscreen",
     docs: {
@@ -428,7 +434,7 @@ export const FolderAccessDenied: Story = {
   render: () => (
     <FilePreviewExample
       files={[inaccessibleFolder]}
-      onRequestAccess={fn().mockResolvedValue(undefined)}
+      onRequestAccess={fn().mockImplementation(() => sleep(1000))}
     />
   ),
 };
@@ -438,7 +444,7 @@ export const FolderAccessDeniedRequested: Story = {
   render: () => (
     <FilePreviewExample
       files={[{ ...inaccessibleFolder, requestAccessState: "requested" }]}
-      onRequestAccess={fn().mockResolvedValue(undefined)}
+      onRequestAccess={fn().mockImplementation(() => sleep(1000))}
     />
   ),
 };
@@ -457,7 +463,7 @@ export const FolderAccessDeniedError: Story = {
   render: () => (
     <FilePreviewExample
       files={[inaccessibleFolder]}
-      onRequestAccess={() => Promise.reject(new Error("Access denied"))}
+      onRequestAccess={async () => { await sleep(1000); throw new Error("Access denied"); }}
     />
   ),
 };
@@ -470,7 +476,7 @@ export const FolderAccessDeniedLongName: Story = {
         ...inaccessibleFolder,
         title: "Top.secret.Project.documentation.and.confidential.archives.2026",
       }]}
-      onRequestAccess={fn().mockResolvedValue(undefined)}
+      onRequestAccess={fn().mockImplementation(() => sleep(1000))}
     />
   ),
 };
@@ -491,7 +497,7 @@ export const FolderAccessDeniedNavigation: Story = {
   render: () => (
     <FilePreviewExample
       files={[imageFiles[0], inaccessibleFolder, secondInaccessibleFolder]}
-      onRequestAccess={fn().mockResolvedValue(undefined)}
+      onRequestAccess={fn().mockImplementation(() => sleep(1000))}
     />
   ),
 };

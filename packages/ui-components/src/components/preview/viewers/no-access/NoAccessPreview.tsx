@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from ":/cunningham";
 import { BubbleText } from ":/components/icon/icons/BubbleText";
+import { Spinner } from ":/components/loader";
 import { useCustomTranslations } from ":/hooks/useCustomTranslations";
 import { useToastProvider } from ":/components/toast/ToastProvider";
 import { VariantType } from ":/utils/VariantUtils";
@@ -24,21 +25,22 @@ export const NoAccessPreview = ({
 }: NoAccessPreviewProps) => {
   const { t } = useCustomTranslations();
   const { toast } = useToastProvider();
-  const [hasSent, setHasSent] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
-  const requested = hasSent || !!file.requestAccessState;
+  const isLocked = isSending || !!file.requestAccessState;
 
   const handleRequestAccess = async () => {
-    if (requested) return;
-    setHasSent(true);
+    if (isLocked) return;
+    setIsSending(true);
     try {
       await onRequestAccess?.(file);
     } catch {
-      setHasSent(false);
       toast(
         t("components.filePreview.folderAccessDenied.requestError"),
         VariantType.ERROR,
       );
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -70,12 +72,12 @@ export const NoAccessPreview = ({
                   size="nano"
                   variant="secondary"
                   color="brand"
-                  icon={<BubbleText size={16} />}
+                  icon={isSending ? <Spinner size="sm" /> : <BubbleText size={16} />}
                   onClick={handleRequestAccess}
-                  disabled={requested}
+                  disabled={isLocked}
                 >
                   {t(
-                    requested
+                    file.requestAccessState && !isSending
                       ? "components.filePreview.folderAccessDenied.requestSent"
                       : "components.filePreview.folderAccessDenied.requestAccess",
                   )}

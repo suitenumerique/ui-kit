@@ -405,11 +405,11 @@ test("Button is locked while the request is in flight, preventing double-submit"
   );
   const requestButton = page.getByRole("button", { name: "Request access", exact: true });
   await requestButton.click();
-  // Optimistic update: label flips to "Request sent" immediately, before the handler resolves.
-  const sentButton = page.getByRole("button", { name: "Request sent", exact: true });
-  await expect(sentButton).toBeDisabled();
-  await sentButton.click({ force: true });
-  await expect(sentButton).toBeDisabled({ timeout: 1000 });
+  // Button stays locked (loader icon) while the request is in flight.
+  await expect(requestButton).toBeDisabled();
+  await requestButton.click({ force: true });
+  // After the request resolves, the button transitions to "Request sent".
+  await expect(page.getByRole("button", { name: "Request sent", exact: true })).toBeDisabled({ timeout: 1000 });
   expect(callCount).toBe(1);
 });
 
