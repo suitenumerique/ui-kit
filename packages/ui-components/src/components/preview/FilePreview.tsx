@@ -125,6 +125,7 @@ export const FilePreview = ({
   const [classNames, setClassNames] = useState<string[]>([]);
   const [pdfThumbnailSidebarOpen, setPdfThumbnailSidebarOpen] = useState(false);
   const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
+  const [fileAccessRequestedIds, setFileAccessRequestedIds] = useState(new Set<string>());
 
   const data: FilePreviewData[] = useMemo(() => {
     return files?.map((file) => ({
@@ -179,14 +180,32 @@ export const FilePreview = ({
     }
 
     if (currentFile.isFolderAccessDenied) {
+      const handleRequestAccess = onRequestAccess
+        ? async (file: FilePreviewType) => {
+            setFileAccessRequestedIds((prev) => new Set(prev).add(file.id));
+            try {
+              await onRequestAccess(file);
+            } catch (err) {
+              setFileAccessRequestedIds((prev) => {
+                const next = new Set(prev);
+                next.delete(file.id);
+                return next;
+              });
+              throw err;
+            }
+          }
+        : undefined;
+      const fileWithAccessState = fileAccessRequestedIds.has(currentFile.id)
+        ? { ...currentFile, requestAccessState: "requested" as const }
+        : currentFile;
       return (
         <ToastProvider>
           <NoAccessPreview
             key={currentFile.id}
-            file={currentFile}
+            file={fileWithAccessState}
             onClose={onClose}
             hideCloseButton={hideCloseButton}
-            onRequestAccess={onRequestAccess}
+            onRequestAccess={handleRequestAccess}
           />
         </ToastProvider>
       );

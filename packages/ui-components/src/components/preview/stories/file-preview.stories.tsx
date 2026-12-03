@@ -7,7 +7,6 @@ import {
   Primary,
   Stories,
 } from "@storybook/blocks";
-import { useState } from "react";
 import { FilePreview } from "../FilePreview";
 import { FilePreviewExample } from "./FilePreviewExample";
 import type { FilePreviewType } from "../types";
@@ -476,35 +475,23 @@ export const FolderAccessDeniedLongName: Story = {
   ),
 };
 
+const secondInaccessibleFolder: FilePreviewType = {
+  ...inaccessibleFolder,
+  id: "folder-no-access-2",
+  title: "Another secret folder",
+};
+
 /**
  * Navigate between a regular image and two inaccessible folders.
  * Each folder tracks its own request status independently.
+ * FilePreview preserves the locked state across navigation without
+ * requiring the app to update requestAccessState.
  */
-const FolderAccessDeniedNavigationExample = () => {
-  const secondFolder: FilePreviewType = {
-    ...inaccessibleFolder,
-    id: "folder-no-access-2",
-    title: "Another secret folder",
-  };
-  const [files, setFiles] = useState<FilePreviewType[]>([
-    imageFiles[0],
-    inaccessibleFolder,
-    secondFolder,
-  ]);
-
-  const handleRequestAccess = async (file: FilePreviewType) => {
-    setFiles((prev) =>
-      prev.map((f) =>
-        f.id === file.id ? { ...f, requestAccessState: "requested" as const } : f,
-      ),
-    );
-  };
-
-  return (
-    <FilePreviewExample files={files} onRequestAccess={handleRequestAccess} />
-  );
-};
-
 export const FolderAccessDeniedNavigation: Story = {
-  render: () => <FolderAccessDeniedNavigationExample />,
+  render: () => (
+    <FilePreviewExample
+      files={[imageFiles[0], inaccessibleFolder, secondInaccessibleFolder]}
+      onRequestAccess={fn().mockResolvedValue(undefined)}
+    />
+  ),
 };
