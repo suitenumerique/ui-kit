@@ -1,6 +1,10 @@
+import { useState } from "react";
 import { Button } from ":/cunningham";
 import { BubbleText } from ":/components/icon/icons/BubbleText";
+import { Spinner } from ":/components/loader";
 import { useCustomTranslations } from ":/hooks/useCustomTranslations";
+import { useToastProvider } from ":/components/toast/ToastProvider";
+import { VariantType } from ":/utils/VariantUtils";
 import { PreviewMessage } from "../../components/preview-message/PreviewMessage";
 import { FileIcon } from "../../icons/FileIcon";
 import { FilePreviewType } from "../../types";
@@ -10,7 +14,7 @@ interface NoAccessPreviewProps {
   file: FilePreviewType;
   onClose?: () => void;
   hideCloseButton?: boolean;
-  onRequestAccess?: (file: FilePreviewType) => void;
+  onRequestAccess?: (file: FilePreviewType) => Promise<void>;
 }
 
 export const NoAccessPreview = ({
@@ -20,6 +24,25 @@ export const NoAccessPreview = ({
   onRequestAccess,
 }: NoAccessPreviewProps) => {
   const { t } = useCustomTranslations();
+  const { toast } = useToastProvider();
+  const [isSending, setIsSending] = useState(false);
+
+  const isLocked = isSending || !!file.requestAccessState;
+
+  const handleRequestAccess = async () => {
+    if (isLocked) return;
+    setIsSending(true);
+    try {
+      await onRequestAccess?.(file);
+    } catch {
+      toast(
+        t("components.filePreview.folderAccessDenied.requestError"),
+        VariantType.ERROR,
+      );
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <div className="file-preview-no-access" data-preview-backdrop="true">
@@ -49,10 +72,15 @@ export const NoAccessPreview = ({
                   size="nano"
                   variant="secondary"
                   color="brand"
-                  icon={<BubbleText size={16} />}
-                  onClick={() => onRequestAccess(file)}
+                  icon={isSending ? <Spinner size="sm" /> : <BubbleText size={16} />}
+                  onClick={handleRequestAccess}
+                  disabled={isLocked}
                 >
-                  {t("components.filePreview.folderAccessDenied.requestAccess")}
+                  {t(
+                    file.requestAccessState && !isSending
+                      ? "components.filePreview.folderAccessDenied.requestSent"
+                      : "components.filePreview.folderAccessDenied.requestAccess",
+                  )}
                 </Button>
               )}
             </div>

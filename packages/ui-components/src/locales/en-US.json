@@ -213,7 +213,9 @@
       "folderAccessDenied": {
         "description": "You do not have the necessary permissions to open this folder.",
         "close": "Close",
-        "requestAccess": "Request access"
+        "requestAccess": "Request access",
+        "requestSent": "Request sent",
+        "requestError": "An unexpected error occurred while requesting access. Please try again later."
       },
       "unsupported": {
         "title": "Unsupported file",
