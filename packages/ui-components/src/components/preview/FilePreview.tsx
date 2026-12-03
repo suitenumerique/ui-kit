@@ -95,7 +95,7 @@ interface FilePreviewProps {
    * Called when the user requests access to a denied folder. Return a Promise:
    * the button is locked while it is pending, and a failure shows an error toast.
    * Do not show your own error toast. On success, set the file's
-   * `requestAccessState` to `"sent"`.
+   * `requestAccessState` to `"requested"`.
    */
   onRequestAccess?: (file: FilePreviewType) => Promise<void>;
 }
@@ -315,10 +315,9 @@ export const FilePreview = ({
   }, [openedFileId, data]);
 
   useEffect(() => {
+    if (!currentFile) return;
     onChangeFile?.(currentFile);
-    if (currentFile) {
-      onFileOpen?.(currentFile);
-    }
+    onFileOpen?.(currentFile);
   }, [currentFile]);
 
   useEffect(() => {

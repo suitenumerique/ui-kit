@@ -215,7 +215,6 @@
         "close": "Fermer",
         "requestAccess": "Demander l’accès",
         "requestSent": "Demande envoyée",
-        "alreadyRequested": "Accès déjà demandé",
         "requestError": "Une erreur inattendue s'est produite lors de la demande d'accès. Veuillez réessayer plus tard."
       },
       "unsupported": {

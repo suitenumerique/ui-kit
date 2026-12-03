@@ -215,7 +215,6 @@
         "close": "Close",
         "requestAccess": "Request access",
         "requestSent": "Request sent",
-        "alreadyRequested": "Access already requested",
         "requestError": "An unexpected error occurred while requesting access. Please try again later."
       },
       "unsupported": {

@@ -300,27 +300,20 @@ const translations = [
   },
 ];
 
-const requestAccessStates: { state: "sent" | "already-requested"; label: string }[] = [
-  { state: "sent", label: "Request sent" },
-  { state: "already-requested", label: "Access already requested" },
-];
-
-for (const { state, label } of requestAccessStates) {
-  test(`requestAccessState="${state}" on the file disables the button and shows the right label`, async ({
-    mount,
-    page,
-  }) => {
-    await mount(
-      <TestFilePreview
-        files={[{ ...folder, requestAccessState: state }]}
-        onRequestAccess={() => {}}
-      />,
-    );
-    const button = page.getByRole("button", { name: label, exact: true });
-    await expect(button).toBeVisible();
-    await expect(button).toBeDisabled();
-  });
-}
+test(`requestAccessState="requested" on the file disables the button and shows the right label`, async ({
+  mount,
+  page,
+}) => {
+  await mount(
+    <TestFilePreview
+      files={[{ ...folder, requestAccessState: "requested" }]}
+      onRequestAccess={() => {}}
+    />,
+  );
+  const button = page.getByRole("button", { name: "Request sent", exact: true });
+  await expect(button).toBeVisible();
+  await expect(button).toBeDisabled();
+});
 
 test("Two denied folders keep independent request statuses across navigation", async ({
   mount,
