@@ -24,23 +24,22 @@ export const NoAccessPreview = ({
 }: NoAccessPreviewProps) => {
   const { t } = useCustomTranslations();
   const { toast } = useToastProvider();
-  const [isSending, setIsSending] = useState(false);
+  const [hasSent, setHasSent] = useState(false);
 
-  const isLocked = isSending || !!file.requestAccessState;
+  const requested = hasSent || !!file.requestAccessState;
 
   const handleRequestAccess = async () => {
-    if (isLocked) return;
-    setIsSending(true);
+    if (requested) return;
+    setHasSent(true);
     try {
       await onRequestAccess?.(file);
     } catch {
+      setHasSent(false);
       toast(
         t("components.filePreview.folderAccessDenied.requestError"),
         VariantType.ERROR,
         { position: "bottom-center" },
       );
-    } finally {
-      setIsSending(false);
     }
   };
 
@@ -74,10 +73,10 @@ export const NoAccessPreview = ({
                   color="brand"
                   icon={<BubbleText size={16} />}
                   onClick={handleRequestAccess}
-                  disabled={isLocked}
+                  disabled={requested}
                 >
                   {t(
-                    file.requestAccessState
+                    requested
                       ? "components.filePreview.folderAccessDenied.requestSent"
                       : "components.filePreview.folderAccessDenied.requestAccess",
                   )}
