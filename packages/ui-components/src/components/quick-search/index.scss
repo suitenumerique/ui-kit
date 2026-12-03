@@ -5,7 +5,8 @@
   padding: var(--c--globals--spacings--xs) var(--c--globals--spacings--base);
   margin-top: var(--c--globals--spacings--xs);
 
-  .material-icons {
+  .quick-search-input__icon {
+    flex-shrink: 0;
     color: var(--c--contextuals--content--semantic--neutral--tertiary);
   }
 

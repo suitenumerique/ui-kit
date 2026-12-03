@@ -40,8 +40,7 @@
     color: var(--c--contextuals--content--semantic--brand--on-brand);
 
     .c__button__icon,
-    .c__button__icon *,
-    .material-icons {
+    .c__button__icon * {
       color: var(--c--contextuals--content--semantic--brand--on-brand);
     }
   }
