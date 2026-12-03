@@ -339,6 +339,14 @@ test("Two denied folders keep independent request statuses across navigation", a
   await expect(
     page.getByRole("button", { name: "Request access", exact: true }),
   ).toBeEnabled();
+
+  // Going back, the first folder must still show "Request sent" (disabled)
+  const previous = page.locator(".file-preview__previous-button button");
+  await previous.click();
+  await expect(page.locator(".file-preview__title")).toHaveText(folder.title);
+  await expect(
+    page.getByRole("button", { name: "Request sent", exact: true }),
+  ).toBeDisabled();
 });
 
 const errorToast = (page: Page) =>
