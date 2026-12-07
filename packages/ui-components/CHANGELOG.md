@@ -1,5 +1,24 @@
 # @gouvfr-lasuite/ui-components
 
+## 2.0.1
+
+### Patch Changes
+
+- 284c3c0: ♿️(onboarding) improve OnboardingModal accessibility
+
+  - Steps with a preview are a vertical tab list (arrows, Home, End, Enter or Space); without a preview, a list of buttons marking the current step.
+  - Next and Previous announce the new step, and the first step is no longer focused at opening.
+  - Steps accept an optional `contentAlt` to describe the preview.
+  - A footer link opening a new window says so, and a footer action without `href` is a button.
+  - `OnboardingStepItemProps` takes `titleId` and `descriptionId` instead of `onClick`, `totalSteps` and `ariaLabel`.
+
+- b3bfc0c: Filter and SearchFilter: add a `resetLabel` prop to name the filter the reset
+  row clears, e.g. "Reset the type filter". It defaults to "Reset". The trigger
+  text of an inactive filter now uses the secondary content color, so it keeps a
+  4.5:1 contrast once hovered or focused. The SearchFilter list is now named
+  after the filter label only, without the arrow icon or the selected value.
+- 80b2b1c: Office text documents (`.docx`, `.odt`) no longer show the Docs icon: La Suite Docs files get their own icon. File icons now use the designer PNGs. SQLite files use the generic document icon.
+
 ## 2.0.0
 
 ### Major Changes
