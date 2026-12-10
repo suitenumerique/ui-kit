@@ -8,6 +8,7 @@ import mimePowerpoint from ":/assets/files/icons/mime-powerpoint.png";
 import mimeAudio from ":/assets/files/icons/mime-audio.png";
 import mimeVideo from ":/assets/files/icons/mime-video.png";
 import mimeGrist from ":/assets/files/icons/mime-grist.png";
+import mimeSuspicious from ":/assets/files/icons/mime-suspicious.png";
 
 import mimeCalcMini from ":/assets/files/icons/mime-calc-mini.png";
 import mimeDocMini from ":/assets/files/icons/mime-doc-mini.png";
@@ -19,7 +20,7 @@ import mimePowerpointMini from ":/assets/files/icons/mime-powerpoint-mini.png";
 import mimeAudioMini from ":/assets/files/icons/mime-audio-mini.png";
 import mimeVideoMini from ":/assets/files/icons/mime-video-mini.png";
 import mimeArchiveMini from ":/assets/files/icons/mime-archive-mini.png";
-import mimeSuspicious from ":/assets/files/icons/suspicious_file.svg";
+import mimeSuspiciousMini from ":/assets/files/icons/mime-suspicious-mini.png";
 import mimeGristMini from ":/assets/files/icons/mime-grist-mini.png";
 
 import mimeArchive from ":/assets/files/icons/mime-archive.png";
@@ -59,7 +60,7 @@ export const ICONS: Record<
     [MimeCategory.AUDIO]: mimeAudioMini,
     [MimeCategory.VIDEO]: mimeVideoMini,
     [MimeCategory.ARCHIVE]: mimeArchiveMini,
-    [MimeCategory.SUSPICIOUS]: mimeSuspicious,
+    [MimeCategory.SUSPICIOUS]: mimeSuspiciousMini,
     [MimeCategory.GRIST]: mimeGristMini,
     [MimeCategory.DENIED]: mimeFolderDeniedMini,
   },
