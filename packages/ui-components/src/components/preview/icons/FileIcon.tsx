@@ -19,9 +19,14 @@ export const FileIcon = ({
   size = IconSize.MEDIUM,
   type = "normal",
 }: FileIconProps) => {
-  const category = file.isFolderAccessDenied
-    ? MimeCategory.DENIED
-    : getMimeCategory(file.mimetype, getExtensionFromName(file.title));
+  let category: MimeCategory;
+  if (file.isFolderAccessDenied) {
+    category = MimeCategory.DENIED;
+  } else if (file.isSuspicious) {
+    category = MimeCategory.SUSPICIOUS;
+  } else {
+    category = getMimeCategory(file.mimetype, getExtensionFromName(file.title));
+  }
   const icon = ICONS[type][category] ?? ICONS[type][MimeCategory.OTHER];
   return <FileIconContent icon={icon} size={size} />;
 };
