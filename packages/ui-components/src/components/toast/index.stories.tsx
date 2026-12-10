@@ -264,11 +264,10 @@ export const PositionTopLeft: Story = {
     </ToastProvider>
   ),
 };
-
-export const PositionBottomRight: Story = {
+export const PositionTopCenter: Story = {
   render: () => (
-    <ToastProvider position="bottom-right">
-      <PositionTrigger label="Create toast (bottom-right)" />
+    <ToastProvider position="top-center">
+      <PositionTrigger label="Create toast (top-center)" buttonAtBottom />
     </ToastProvider>
   ),
 };
@@ -277,6 +276,30 @@ export const PositionTopRight: Story = {
   render: () => (
     <ToastProvider position="top-right">
       <PositionTrigger label="Create toast (top-right)" buttonAtBottom />
+    </ToastProvider>
+  ),
+};
+
+export const PositionBottomLeft: Story = {
+  render: () => (
+    <ToastProvider position="bottom-left">
+      <PositionTrigger label="Create toast (bottom-left)" />
+    </ToastProvider>
+  ),
+};
+
+export const PositionBottomCenter: Story = {
+  render: () => (
+    <ToastProvider position="bottom-center">
+      <PositionTrigger label="Create toast (bottom-center)" />
+    </ToastProvider>
+  ),
+};
+
+export const PositionBottomRight: Story = {
+  render: () => (
+    <ToastProvider position="bottom-right">
+      <PositionTrigger label="Create toast (bottom-right)" />
     </ToastProvider>
   ),
 };

@@ -67,6 +67,44 @@
   }
 }
 
+@keyframes c__toast-slide-in-bottom {
+  from {
+    transform: translate3d(0, 100vh, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes c__toast-slide-out-bottom {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    visibility: hidden;
+    transform: translate3d(0, 100vh, 0);
+  }
+}
+
+@keyframes c__toast-slide-in-top {
+  from {
+    transform: translate3d(0, -100vh, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes c__toast-slide-out-top {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    visibility: hidden;
+    transform: translate3d(0, -100vh, 0);
+  }
+}
+
 .c__toast__container--slide-left .c__toast__wrapper--slide-in {
   animation: c__toast-slide-in-left
     var(--c--components--toast--slide-in-duration) both;
@@ -84,6 +122,26 @@
 
 .c__toast__container--slide-right .c__toast__wrapper--slide-out {
   animation: c__toast-slide-out-right
+    var(--c--components--toast--slide-out-duration) ease-in both;
+}
+
+.c__toast__container--slide-bottom .c__toast__wrapper--slide-in {
+  animation: c__toast-slide-in-bottom
+    var(--c--components--toast--slide-in-duration) both;
+}
+
+.c__toast__container--slide-bottom .c__toast__wrapper--slide-out {
+  animation: c__toast-slide-out-bottom
+    var(--c--components--toast--slide-out-duration) ease-in both;
+}
+
+.c__toast__container--slide-top .c__toast__wrapper--slide-in {
+  animation: c__toast-slide-in-top
+    var(--c--components--toast--slide-in-duration) both;
+}
+
+.c__toast__container--slide-top .c__toast__wrapper--slide-out {
+  animation: c__toast-slide-out-top
     var(--c--components--toast--slide-out-duration) ease-in both;
 }
 
@@ -178,6 +236,10 @@
   .c__toast__container--slide-left .c__toast__wrapper--slide-out,
   .c__toast__container--slide-right .c__toast__wrapper--slide-in,
   .c__toast__container--slide-right .c__toast__wrapper--slide-out,
+  .c__toast__container--slide-bottom .c__toast__wrapper--slide-in,
+  .c__toast__container--slide-bottom .c__toast__wrapper--slide-out,
+  .c__toast__container--slide-top .c__toast__wrapper--slide-in,
+  .c__toast__container--slide-top .c__toast__wrapper--slide-out,
   .c__toast--disappear:not(.c__toast--no-animate) {
     animation: none;
   }
