@@ -1,5 +1,21 @@
 # @gouvfr-lasuite/ui-components
 
+## 2.1.0
+
+### Minor Changes
+
+- 13dd1ac: ✨(file-preview) add onRequestAccess to FilePreview
+
+  New `onRequestAccess` prop on `FilePreview`: when supplied, a "Request access" button appears on the folder-access-denied screen. The button locks while the returned Promise is pending and shows an error toast on failure. Set the file's `requestAccessState` to `"requested"` on success to disable the button permanently.
+
+  New `requestAccessState?: "requested"` field on `FilePreviewType`.
+
+  New `RequestAccessState` type exported from the package.
+
+### Patch Changes
+
+- da56fc3: The suspicious file icon now uses the designer PNGs, sized like the other file icons. `FileIcon` shows it when `isSuspicious` is true, whatever the mimetype.
+
 ## 2.0.1
 
 ### Patch Changes
