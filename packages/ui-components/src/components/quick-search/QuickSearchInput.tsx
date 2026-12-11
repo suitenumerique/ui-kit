@@ -3,6 +3,8 @@ import { ReactNode } from "react";
 import { Spinner } from ":/components/loader/Spinner";
 import { useCunningham } from ":/components/provider";
 import { HorizontalSeparator } from ":/components/separator/HorizontalSeparator";
+import { IconSize } from ":/components/icon";
+import { Zoom } from ":/icons";
 
 type Props = {
   loading?: boolean;
@@ -34,7 +36,13 @@ export const QuickSearchInput = ({
   return (
     <>
       <div className="quick-search-input-container">
-        {!loading && <span className="material-icons">search</span>}
+        {!loading && (
+          <Zoom
+            className="quick-search-input__icon"
+            size={IconSize.MEDIUM}
+            aria-hidden="true"
+          />
+        )}
         {loading && (
           <div>
             <Spinner size="md" />

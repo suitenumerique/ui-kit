@@ -3,16 +3,22 @@ import type {
   DropdownMenuOption,
   DropdownMenuProps,
 } from ":/components/dropdown-menu";
-import type { InvitationData, UserData, AccessData } from "../types";
+import type {
+  AccessData,
+  AccessRequestData,
+  InvitationData,
+  UserData,
+} from "../types";
 import type { ShareImportRow } from "../import-modal/ShareImportModal";
 import type { CustomTranslations } from ":/hooks/useCustomTranslations";
 
 export type ShareModalInvitationProps<UserType, InvitationType> = {
   invitations?: InvitationData<UserType, InvitationType>[];
+  /** Return a promise to announce the change only once it succeeds. */
   onUpdateInvitation?: (
     invitation: InvitationData<UserType, InvitationType>,
     role: string,
-  ) => void;
+  ) => void | Promise<unknown>;
   onDeleteInvitation?: (
     invitation: InvitationData<UserType, InvitationType>,
   ) => void;
@@ -29,10 +35,11 @@ export type ShareModalAccessProps<UserType, AccessType> = {
   hasNextMembers?: boolean;
   onLoadNextMembers?: () => void;
   onDeleteAccess?: (access: AccessData<UserType, AccessType>) => void;
+  /** Return a promise to announce the change only once it succeeds. */
   onUpdateAccess?: (
     access: AccessData<UserType, AccessType>,
     role: string,
-  ) => void;
+  ) => void | Promise<unknown>;
   accessRoleTopMessage?: (
     access: AccessData<UserType, AccessType>,
   ) => string | ReactNode | undefined;
@@ -57,15 +64,34 @@ export type ShareModalAccessProps<UserType, AccessType> = {
   ) => string | undefined;
   /**
    * Overrides the default "N members" section heading (which otherwise comes
-   * from `useCunningham()` translations).
+   * from `useCunningham()` translations). Return phrasing content only: the
+   * result is rendered inside a heading, so it must not include interactive
+   * elements or block-level markup.
    */
   membersTitle?: (members: AccessData<UserType, AccessType>[]) => ReactNode;
+};
+
+export type ShareModalAccessRequestProps<UserType, AccessRequestType> = {
+  accessRequests?: AccessRequestData<UserType, AccessRequestType>[];
+  /** Return a promise to announce the acceptance only once it succeeds. */
+  onAcceptAccessRequest?: (
+    request: AccessRequestData<UserType, AccessRequestType>,
+    role: string,
+  ) => void | Promise<unknown>;
+  /** Return a promise to announce the rejection only once it succeeds. */
+  onRejectAccessRequest?: (
+    request: AccessRequestData<UserType, AccessRequestType>,
+  ) => void | Promise<unknown>;
+  hasNextAccessRequests?: boolean;
+  onLoadNextAccessRequests?: () => void;
 };
 
 export type ShareModalSearchProps<UserType> = {
   searchUsersResult?: UserData<UserType>[];
   onSearchUsers?: (search: string) => void;
   searchPlaceholder?: string;
+  /** Label of the invite button shown once users are selected. Defaults to "Share". */
+  shareButtonLabel?: string;
   onInviteUser?: (users: UserData<UserType>[], role: string) => void;
   loading?: boolean;
   /**
@@ -106,7 +132,12 @@ export type ShareModalLinkSettingsProps = {
  * The modal is generic and can be with all types as long as the types meet the minimum requirements
  * Like the modal, we can search users, list invitations and members and modify them, that's why we give the corresponding types
  */
-export type ShareModalProps<UserType, InvitationType, AccessType> = {
+export type ShareModalProps<
+  UserType,
+  InvitationType,
+  AccessType,
+  AccessRequestType = object,
+> = {
   modalTitle?: string;
   isOpen: boolean;
   canUpdate?: boolean;
@@ -139,5 +170,6 @@ export type ShareModalProps<UserType, InvitationType, AccessType> = {
   customTranslations?: CustomTranslations;
 } & ShareModalInvitationProps<UserType, InvitationType> &
   ShareModalAccessProps<UserType, AccessType> &
+  ShareModalAccessRequestProps<UserType, AccessRequestType> &
   ShareModalSearchProps<UserType> &
   ShareModalLinkSettingsProps;
