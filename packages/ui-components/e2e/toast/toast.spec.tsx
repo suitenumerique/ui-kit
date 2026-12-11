@@ -90,6 +90,29 @@ test.describe("Toast", () => {
     await expect(toast).not.toHaveClass(/c__toast--info/);
   });
 
+  const positionCases = [
+    ["top-left", "slide-left"],
+    ["top-center", "slide-top"],
+    ["top-right", "slide-right"],
+    ["bottom-left", "slide-left"],
+    ["bottom-center", "slide-bottom"],
+    ["bottom-right", "slide-right"],
+  ] as const;
+
+  for (const [position, slideClass] of positionCases) {
+    test(`${position} position uses ${slideClass} container class`, async ({
+      mount,
+      page,
+    }) => {
+      await mount(<TestToast position={position} />);
+      await page.getByRole("button", { name: "Show toast" }).click();
+
+      await expect(page.locator(".c__toast__container")).toHaveClass(
+        new RegExp(`c__toast__container--${slideClass}`),
+      );
+    });
+  }
+
   // jsdom has no `getAnimations`, so the fade-out the standalone toast waits on
   // before calling `onDelete` can only be checked in a real browser.
   test("dismisses itself and calls onDelete when mounted on its own", async ({

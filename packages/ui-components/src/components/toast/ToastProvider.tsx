@@ -25,8 +25,11 @@ const ToastSlide = cssTransition({
   exit: "c__toast__wrapper--slide-out",
 });
 
-const slideSideFromPosition = (position: ToastPosition) =>
-  position.includes("right") ? "right" : "left";
+const slideSideFromPosition = (position: ToastPosition) => {
+  if (position === "bottom-center") return "bottom";
+  if (position === "top-center") return "top";
+  return position.includes("right") ? "right" : "left";
+};
 
 export interface ToastProviderContext {
   toast: (

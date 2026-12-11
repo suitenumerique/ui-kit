@@ -3,7 +3,7 @@ import { CunninghamProvider } from "../../src/components/provider/Provider";
 import { useToastProvider } from "../../src/components/toast/ToastProvider";
 import { Toast } from "../../src/components/toast";
 import { VariantType } from "../../src/utils/VariantUtils";
-import type { ToastId } from "../../src/components/toast/types";
+import type { ToastId, ToastPosition } from "../../src/components/toast/types";
 declare global {
   interface Window {
     __toastCalls: string[];
@@ -127,8 +127,8 @@ const StandaloneToast = () => {
   );
 };
 
-export const TestToast = () => (
-  <CunninghamProvider currentLocale="en-US">
+export const TestToast = ({ position }: { position?: ToastPosition } = {}) => (
+  <CunninghamProvider currentLocale="en-US" toastPosition={position}>
     <ToastControls />
   </CunninghamProvider>
 );
