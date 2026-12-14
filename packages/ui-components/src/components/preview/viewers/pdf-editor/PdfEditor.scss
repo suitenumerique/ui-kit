@@ -1,0 +1,158 @@
+/*
+  Styles of the PDF editor, in two parts:
+  1. The annotations being edited: the boxes pdf.js puts on the pages
+     while the Text or Signature tool is on. Not the saved annotations,
+     which pdf.js draws from the PDF file.
+  2. The signature window (SignatureWindow.tsx), where the photo is
+     uploaded: no annotation there.
+*/
+
+/* ---------- 1. Annotations being edited ---------- */
+
+/*
+  pdf.js styles these boxes with CSS variables (pdf_viewer.css): they are
+  set here to the kit's colours. Only what frames the content changes
+  (borders, handles, toolbars), not the text or the signature itself.
+  Never set --outline-width or --freetext-padding: pdf.js reads them to
+  place the saved annotations.
+*/
+.pdf-editor {
+  /* Selected box: border, and fill of its resize handles. */
+  --outline-color: var(--c--contextuals--border--semantic--brand--primary);
+  /* Thin line around that border, so it shows on dark pages too. */
+  --outline-around-color: var(--c--contextuals--background--surface--primary);
+  /* Box under the pointer. */
+  --hover-outline-color: var(--c--contextuals--border--semantic--brand--secondary);
+  /* Resize handles of the signatures. */
+  --resizer-size: 6px;
+
+  /*
+    Built from the variables above. pdf.js declares them on :root, where
+    they keep its own colours: declared again here to take ours.
+  */
+  --focus-outline: solid var(--outline-width) var(--outline-color);
+  --focus-outline-around: solid var(--outline-around-width)
+    var(--outline-around-color);
+  --hover-outline: solid var(--outline-width) var(--hover-outline-color);
+  --hover-outline-around-color: var(--outline-around-color);
+  --hover-outline-around: solid var(--outline-around-width)
+    var(--hover-outline-around-color);
+  --resizer-bg-color: var(--outline-color);
+  --resizer-shift: calc(
+    0px - (var(--outline-width) + var(--resizer-size)) / 2 -
+      var(--outline-around-width)
+  );
+
+  /*
+    Bar under a selected text, with its delete button. pdf.js sets these
+    variables on .editToolbar: this longer selector wins over it.
+  */
+  .annotationEditorLayer .freeTextEditor .editToolbar {
+    --editor-toolbar-bg-color: var(
+      --c--contextuals--background--surface--primary
+    );
+    --editor-toolbar-fg-color: var(
+      --c--contextuals--content--semantic--neutral--secondary
+    );
+    --editor-toolbar-border-color: var(
+      --c--contextuals--border--surface--primary
+    );
+    --editor-toolbar-hover-bg-color: var(
+      --c--contextuals--background--semantic--contextual--primary-hover
+    );
+    --editor-toolbar-hover-fg-color: var(
+      --c--contextuals--content--semantic--neutral--primary
+    );
+    --editor-toolbar-focus-outline-color: var(
+      --c--contextuals--border--semantic--brand--primary
+    );
+    --editor-toolbar-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.1);
+
+    border-radius: 4px;
+  }
+
+  /*
+    Bar of a signature: hides the divider pdf.js puts after the
+    description button (itself hidden, see signatureManager.ts).
+    pdf.js shows it with 5 classes: keep at least as many here.
+  */
+  .annotationEditorLayer
+    .signatureEditor
+    .editToolbar
+    .buttons
+    .pdf-editor__signature-description-button
+    + .divider {
+    display: none;
+  }
+}
+
+/* ---------- 2. Signature window ---------- */
+
+/* Not inside .pdf-editor: the window is shown elsewhere in the page. */
+.pdf-editor-signature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--c--globals--spacings--md);
+  /* Space under the window's subtitle. */
+  padding-top: var(--c--globals--spacings--md);
+
+  /* Example photo, with its advice on the right (below on phones). */
+  &__example {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--c--globals--spacings--base);
+  }
+
+  &__example-image {
+    display: block;
+    width: 216px;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--c--contextuals--border--surface--primary);
+    border-radius: var(--c--globals--spacings--3xs);
+  }
+
+  &__example-text {
+    flex: 1 1 200px;
+    margin: 0;
+    font-size: var(--c--globals--font--sizes--sm);
+    color: var(--c--contextuals--content--semantic--neutral--tertiary);
+  }
+
+  /*
+    Same height for the drop zone, processing and preview, so the window
+    does not jump. c__file-uploader__dropzone is FileUploader's inner zone
+    (144 px by default): this rule depends on that class name.
+  */
+  &__uploader .c__file-uploader__dropzone,
+  &__box {
+    min-height: 200px;
+  }
+
+  /* Frame of the processing and preview states. */
+  &__box {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--c--globals--spacings--xs);
+    padding: var(--c--globals--spacings--base);
+    border: 1px solid var(--c--contextuals--border--surface--primary);
+    border-radius: var(--c--globals--spacings--3xs);
+  }
+
+  /* "Processing your signature…" */
+  &__status {
+    margin: 0;
+    color: var(--c--contextuals--content--semantic--neutral--secondary);
+  }
+
+  /* Preview of the converted signature. */
+  &__preview {
+    width: 100%;
+    height: 72px;
+    fill: var(--c--contextuals--content--semantic--neutral--primary);
+  }
+}
