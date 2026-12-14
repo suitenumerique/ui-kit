@@ -10,7 +10,8 @@ import {
 import {  
   PDFViewer,  
   EventBus,  
-  GenericL10n,  
+  GenericL10n,
+  
 } from "pdfjs-dist/web/pdf_viewer.mjs";  
 import {  
   DEFAULT_PDF_WORKER_SRC,  
@@ -18,14 +19,21 @@ import {
 } from "../pdf-preview/pdfConsts";  
 import "pdfjs-dist/web/pdf_viewer.css";
 import { Button } from ":/cunningham";
-import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ZoomMinus, ZoomPlus } from ":/icons";
-import { IconSize } from ":/components/icon";
-  
-interface PdfEditorProps {  
-  src: string;  
-  pdfWorkerSrc?: string;  
-  pdfAssetsUrl?: string;  
-}  
+import { createSignatureManager } from "./signatureManager";
+import { SignatureWindow } from "./SignatureWindow";
+import type { SignatureEditor } from "pdfjs-dist/types/src/display/editor/signature";
+
+interface PdfEditorProps {
+  src: string;
+  pdfWorkerSrc?: string;
+  pdfAssetsUrl?: string;
+  /**
+   * Receives the pdf.js viewer once its pages are in place, to set the view
+   * from outside (see the properties below), and null when it is destroyed.
+   * Saving the annotations rebuilds the viewer: it is called again.
+   */
+  onViewerReady?: (viewer: PDFViewer | null) => void;
+}
   
 /* Union of all AnnotationEditorType values: -1 | 0 | 3 | 9 | 13 | ...  */
 type EditorMode =  
@@ -34,9 +42,13 @@ type EditorMode =
 export function PdfEditor({  
   src,  
   pdfWorkerSrc = DEFAULT_PDF_WORKER_SRC,  
-  pdfAssetsUrl = DEFAULT_PDF_ASSETS_URL,  
-}: PdfEditorProps) {  
+  pdfAssetsUrl = DEFAULT_PDF_ASSETS_URL,
+  onViewerReady,
+}: PdfEditorProps) {
   const viewerRef = useRef<PDFViewer | null>(null);
+  /* Latest onViewerReady, read by the effect below without restarting it. */
+  const onViewerReadyRef = useRef(onViewerReady);
+  onViewerReadyRef.current = onViewerReady;
   /* PDFViewer properties (setters) that change PDF appearance :
       - Zoom (numerical) : currentScale       number (e.g. 1.5 = 150 %)
       - Zoom (row/preset): currentScaleValue	string ("1.5", "page-width", "page-fit", "auto"…)
@@ -68,9 +80,16 @@ export function PdfEditor({
   /* Initial state: NONE (read-only, no editing tool active)  */
   const [editorMode, setEditorMode] = useState<EditorMode>(  
     AnnotationEditorType.NONE  
-  );  
+  );
+  /* Object to handle SIGNATURE annotation, and redraw */
+  const [signatureEditor, setSignatureEditor] = useState<SignatureEditor | null>(null);
   /* Buttons stay disabled until the AnnotationEditorUIManager exists  */
   const [editorReady, setEditorReady] = useState(false);
+  /*
+    Size and colour of the texts, as pdf.js uses them (see the
+    "annotationeditorparamschanged" event below). Shown in the toolbar.
+  */
+  const [textStyle, setTextStyle] = useState({ size: 10, colour: "#000000" });
   
   useEffect(() => {  
     const container = containerRef.current;  
@@ -78,22 +97,36 @@ export function PdfEditor({
   
     GlobalWorkerOptions.workerSrc = pdfWorkerSrc;  
   
-    const abortController = new AbortController();  
-    const eventBus = new EventBus();  
-    const pdfViewer = new PDFViewer({  
-      container,  
-      eventBus,  
-      l10n: new GenericL10n(navigator.language),  
-      annotationEditorMode: AnnotationEditorType.NONE, // explicit  
-      // @ts-expect-error pdf.js reads abortSignal, but PDFViewerOptions omits it  
-      abortSignal: abortController.signal,  
-    });  
+    const abortController = new AbortController();
+    const eventBus = new EventBus();
+    /*
+      pdf.js's own texts: button titles, descriptions read by screen
+      readers (e.g. the signature's description)…
+      No translation file is served: pdf.js uses its built-in English.
+    */
+    const l10n = new GenericL10n(navigator.language);
+    const pdfViewer = new PDFViewer({
+      container,
+      eventBus,
+      l10n,
+      annotationEditorMode: AnnotationEditorType.NONE, // explicit
+      // @ts-expect-error pdf.js reads abortSignal, but PDFViewerOptions omits it
+      abortSignal: abortController.signal,
+      signatureManager: createSignatureManager((editor) => setSignatureEditor(editor)),
+    });
+    /*
+      PDFViewer only writes these texts in the page when it gets no l10n.
+      translate() writes them in the container, and in every element
+      pdf.js adds to it later (each new signature, text box…).
+    */
+    l10n.translate(container);
     viewerRef.current = pdfViewer;
     eventBusRef.current = eventBus;
   
-    eventBus.on("pagesinit", () => {  
-      pdfViewer.currentScaleValue = "page-width";  
-    });  
+    eventBus.on("pagesinit", () => {
+      pdfViewer.currentScaleValue = "page-width";
+      onViewerReadyRef.current?.(pdfViewer);
+    });
   
     /* The UIManager is created inside setDocument → enable the buttons  */
     eventBus.on("annotationeditoruimanager", () => {  
@@ -105,12 +138,23 @@ export function PdfEditor({
       setEditorMode(evt.mode);  
     });
     
-    eventBus.dispatch("switchannotationeditorparams", {  
-      source: null,  
-      type: AnnotationEditorParamsType.FREETEXT_SIZE,  // ou FREETEXT_COLOR  
-      value: 13,                                        // ou "#FF0000"  
-    });
-  
+    /*
+      pdf.js tells the size and colour it writes with: the defaults at
+      start, then those of each text selected or created. The toolbar
+      shows them, so it never shows other values than pdf.js uses.
+    */
+    eventBus.on(
+      "annotationeditorparamschanged",
+      ({ details }: { details: [number, unknown][] }) => {
+        for (const [type, value] of details) {
+          if (type === AnnotationEditorParamsType.FREETEXT_SIZE)
+            setTextStyle((style) => ({ ...style, size: value as number }));
+          if (type === AnnotationEditorParamsType.FREETEXT_COLOR)
+            setTextStyle((style) => ({ ...style, colour: value as string }));
+        }
+      },
+    );
+
     const loadingTask = getDocument({
       /*
         pdf.js ignores `url` as soon as `data` is set (even an empty array).
@@ -141,16 +185,18 @@ export function PdfEditor({
     })();  
   
     return () => {  
-      cancelled = true;  
+      cancelled = true;
+      onViewerReadyRef.current?.(null);
       viewerRef.current = null;
       eventBusRef.current = null;
       pdfDocumentRef.current = null;
       setEditorReady(false);
       // @ts-expect-error pdf.js accepts null to reset the viewer  
       pdfViewer.setDocument(null); // reset view + destroy UIManager  
-      abortController.abort();     // disconnect ResizeObserver + watchScroll  
-      loadingTask.destroy();       // abort network + terminate the worker  
-    };  
+      abortController.abort();     // disconnect ResizeObserver + watchScroll
+      loadingTask.destroy();       // abort network + terminate the worker
+      l10n.destroy();              // stop writing texts in the container
+    };
   }, [src, pdfWorkerSrc, pdfAssetsUrl, savedPdfData]);
 
   /** Bake the annotations into the PDF, then reload the viewer with it. */
@@ -170,17 +216,16 @@ export function PdfEditor({
   };
 
   /**
-   * In STAMP mode pdf.js ignores clicks on the page: an image is added on
-   * this request, which opens the file picker. Browsers only open a file
-   * picker during a user gesture, so it must run in the click itself.
+   * Opens the signature window: pdf.js creates an empty signature on the
+   * page, then calls getSignature(), which opens the window.
    */
-  const addAnnotImage = () => {
+  const openSignatureWindow = () => {
     eventBusRef.current?.dispatch("switchannotationeditorparams", {
       source: viewerRef.current,
       type: AnnotationEditorParamsType.CREATE,
     });
   };
-  /**
+  /*
    * In FREETEXT mode, activate text color and size modification.
    */
   const setTextParam = (
@@ -198,123 +243,15 @@ export function PdfEditor({
   
   const buttons: { label: string; mode: EditorMode }[] = [  
     { label: "Text", mode: AnnotationEditorType.FREETEXT },  
-    { label: "Image (stamp)", mode: AnnotationEditorType.STAMP },  
+    { label: "Signature", mode: AnnotationEditorType.SIGNATURE },  
   ];  
   
-  const pdfViewer = viewerRef ? viewerRef.current : null;
-
   return (  
-    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column" }}>  
+    <div
+      className="pdf-editor"
+      style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column" }}
+    >
       <div style={{ display: "flex", gap: 8, padding: 8 }}>
-
-        {/* UP / DOWN SCROLL */}
-        <Button
-        variant="secondary"
-        size="small"
-        onClick={() => {
-          if (pdfViewer)
-          {
-            const actualScroll = pdfViewer.container.scrollTop | 0;
-            pdfViewer.container.scrollTop = actualScroll - 100;
-          }
-        }}>
-          Scroll <ArrowUp size={IconSize.SMALL} />
-        </Button>
-        <Button
-          variant="secondary"
-          size="small"
-          onClick={() => {
-            if (pdfViewer)
-            {
-              const actualScroll = pdfViewer.container.scrollTop | 0;
-              pdfViewer.container.scrollTop = actualScroll + 100;
-            }
-          }}>
-            Scroll <ArrowDown size={IconSize.SMALL} />
-        </Button>
-
-        {/* LEFT / RIGHT SCROLL : works on zoomed pages or mixed-page-sized PDFs */}
-        <Button
-        variant="secondary"
-        size="small"
-        onClick={() => {
-          if (pdfViewer)
-          {
-            const actualScroll = pdfViewer.container.scrollLeft | 0;
-            pdfViewer.container.scrollLeft = actualScroll - 100;
-          }
-        }}>
-          Scroll <ArrowLeft size={IconSize.SMALL} />
-        </Button>
-        <Button
-        variant="secondary"
-        size="small"
-        onClick={() => {
-          if (pdfViewer)
-          {
-            const actualScroll = pdfViewer.container.scrollLeft | 0;
-            pdfViewer.container.scrollLeft = actualScroll + 100;
-          }
-        }}>
-          Scroll <ArrowRight size={IconSize.SMALL} />
-        </Button>
-
-        {/* LEFT / RIGHT ROTATION : only works by steps of 90 degrees */}
-          <Button
-        variant="secondary"
-        size="small"
-        aria-label="Rotation left"
-        onClick={() => {
-          if (pdfViewer)
-          {
-            const actualRotation = pdfViewer.pagesRotation | 0;
-            pdfViewer.pagesRotation = actualRotation - 90;
-          }
-        }}>
-          Rotation <ArrowLeft size={IconSize.SMALL} />
-        </Button>
-        <Button
-        variant="secondary"
-        size="small"
-        aria-label="Rotation right"
-        onClick={() => {
-          if (pdfViewer)
-          {
-            const actualRotation = pdfViewer.pagesRotation | 0;
-            pdfViewer.pagesRotation = actualRotation + 90;
-          }
-        }}>
-          Rotation <ArrowRight size={IconSize.SMALL} />
-        </Button>
-
-        {/* ZOOM IN / OUT */}
-        <Button
-        variant="secondary"
-        size="small"
-        aria-label="Zoom out"
-        onClick={() => {
-          if (pdfViewer)
-          {
-            const actualScale = pdfViewer.currentScale;
-            pdfViewer.currentScale = actualScale - 0.5;
-          }
-        }}>
-          <ZoomMinus size={IconSize.SMALL} />
-        </Button>
-        <Button
-        variant="secondary"
-        size="small"
-        aria-label="Zoom in"
-        onClick={() => {
-          if (pdfViewer)
-          {
-            const actualScale = pdfViewer.currentScale;
-            pdfViewer.currentScale = actualScale + 0.5;
-          }
-        }}>
-          <ZoomPlus size={IconSize.SMALL} />
-        </Button>
-
         {/* ANNOTATION BUTTONS */}
         {buttons.map(({ label, mode }) => (  
           <Button
@@ -338,36 +275,48 @@ export function PdfEditor({
           <div>
             <select
               aria-label="Font size"
-              defaultValue={10}
-              onChange={(e) =>
-                setTextParam(AnnotationEditorParamsType.FREETEXT_SIZE, Number(e.target.value))
-              }
+              value={textStyle.size}
+              onChange={(e) => {
+                const size = Number(e.target.value);
+                setTextStyle((style) => ({ ...style, size }));
+                setTextParam(AnnotationEditorParamsType.FREETEXT_SIZE, size);
+              }}
             >
-              {[8, 10, 13, 16, 20, 28].map((size) => (
-                <option key={size} value={size}>{size}</option>
-              ))}
+              {/* A text read from a saved PDF can have a size off the list. */}
+              {[...new Set([8, 10, 13, 16, 20, 28, textStyle.size])]
+                .sort((a, b) => a - b)
+                .map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
             </select>
             <input
               type="color"
               aria-label="Text colour"
-              defaultValue="#000000"
-              onChange={(e) =>
-                setTextParam(AnnotationEditorParamsType.FREETEXT_COLOR, e.target.value)
-              }
+              value={textStyle.colour}
+              onChange={(e) => {
+                const colour = e.target.value;
+                setTextStyle((style) => ({ ...style, colour }));
+                setTextParam(AnnotationEditorParamsType.FREETEXT_COLOR, colour);
+              }}
             />
           </div>
         )}
-        {/* STAMP annotation helper : button do upload an image */}
-        {editorMode === AnnotationEditorType.STAMP && (
-          <Button
-            variant="secondary"
-            color="neutral"
-            size="small"
-            onClick={addAnnotImage}
-          >
-            Add image
-          </Button>
+        {/* SIGNATURE annotation helper : button do upload an image */}
+        
+        {editorMode === AnnotationEditorType.SIGNATURE && (
+          <div>
+            <Button
+              variant="secondary"
+              color="neutral"
+              size="small"
+              onClick={openSignatureWindow}
+            >
+              New signature
+            </Button>
+            <SignatureWindow editor={signatureEditor} onClose={() => setSignatureEditor(null)} />
+          </div>
         )}
+        
         <Button
           variant="secondary"
           color="neutral"
