@@ -83,6 +83,22 @@ test.describe("Toast", () => {
     await expect(toast).toBeHidden();
   });
 
+  test("slides a closed toast out, then removes it", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<TestToast />);
+    await page.getByRole("button", { name: "Show error" }).click();
+
+    const item = page.locator(".c__toast__item");
+    await item.getByRole("button", { name: "Close notification" }).click();
+
+    // 1. The toast itself animates, not the whole page.
+    await expect(item).toHaveAttribute("data-exiting", "");
+    // 2. It leaves the DOM once the slide-out ends.
+    await expect(item).toHaveCount(0);
+  });
+
   test("reaches the toasts with F6 and goes back with Shift+F6", async ({
     mount,
     page,

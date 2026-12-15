@@ -1,5 +1,4 @@
 import React, {
-  CSSProperties,
   PropsWithChildren,
   useContext,
   useEffect,
@@ -9,7 +8,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { flushSync } from "react-dom";
 import {
   UNSTABLE_Toast as AriaToast,
   UNSTABLE_ToastQueue as ToastQueue,
@@ -91,22 +89,30 @@ const timeoutOf = (state: ToastState): number | undefined => {
   return Math.max(state.duration ?? DEFAULT_TOAST_DURATION, MIN_TOAST_DURATION);
 };
 
-const prefersReducedMotion = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-
-// The queue drops a toast from the DOM as soon as it closes, so the slide-out
-// runs as a view transition. Browsers without them close it instantly.
-const wrapUpdate = (fn: () => void, action: string) => {
-  if (
-    action === "add" ||
-    !("startViewTransition" in document) ||
-    prefersReducedMotion()
-  ) {
-    fn();
-    return;
+// React Aria removes a toast from the DOM as soon as it closes, leaving no
+// time for a slide-out. Its timers call `close` too, so overriding it here
+// animates every way a toast can close.
+class AnimatedToastQueue<T> extends ToastQueue<T> {
+  close(key: string) {
+    const toast = document.querySelector(`[data-toast-key="${key}"]`);
+    // Starts the slide-out, see `[data-exiting]` in the stylesheet.
+    toast?.setAttribute("data-exiting", "");
+    // None under reduced motion: the toast goes at once.
+    const animations = toast?.getAnimations?.() ?? [];
+    if (animations.length === 0) {
+      super.close(key);
+      return;
+    }
+    Promise.allSettled(animations.map(({ finished }) => finished)).then(() =>
+      super.close(key),
+    );
   }
-  document.startViewTransition(() => flushSync(fn));
-};
+
+  /** Closes at once, for an entry replaced by a new one. */
+  remove(key: string) {
+    super.close(key);
+  }
+}
 
 export interface ToastProviderProps extends PropsWithChildren {
   /** Corner the toast sits in. The slide follows that side. Defaults to `bottom-left`. */
@@ -128,7 +134,7 @@ export const ToastProvider = ({
   const { currentLocale } = useCunningham();
 
   // Each provider owns its queue, so a toast lands where it was raised.
-  const [queue] = useState(() => new ToastQueue<ToastId>({ wrapUpdate }));
+  const [queue] = useState(() => new AnimatedToastQueue<ToastId>());
   // The queue only holds our id. What the toast renders lives here, so an
   // update can change it without re-queuing the toast.
   const live = useRef(new Map<ToastId, ToastState>());
@@ -278,7 +284,7 @@ export const ToastProvider = ({
             const previous = keys.current.get(id);
             enqueue(id);
             if (previous !== undefined) {
-              queue.close(previous);
+              queue.remove(previous);
             }
           }
         }
@@ -325,15 +331,10 @@ export const ToastProvider = ({
             const messageId = `${toast.content}-message`;
             return (
               <AriaToast
+                data-toast-key={toast.key}
                 toast={toast}
                 className="c__toast__item"
                 aria-labelledby={messageId}
-                style={
-                  {
-                    viewTransitionName: `c-toast${toast.key}`,
-                    viewTransitionClass: `c-toast-${side}`,
-                  } as CSSProperties
-                }
               >
                 <Toast
                   {...presentation}

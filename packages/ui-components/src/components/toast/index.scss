@@ -117,14 +117,15 @@ $c__toast-edge: var(--c--globals--spacings--sm, 16px);
     var(--c--components--toast--slide-in-duration) both;
 }
 
-// A closed toast leaves the DOM at once: its slide-out is a view transition,
-// see `wrapUpdate` in `ToastProvider`.
-::view-transition-old(.c-toast-left):only-child {
+// Set on a closing toast, which `ToastProvider` keeps until the slide-out ends.
+.c__toast__region--slide-left .c__toast__item[data-exiting] {
+  pointer-events: none;
   animation: c__toast-slide-out-left
     var(--c--components--toast--slide-out-duration) ease-in both;
 }
 
-::view-transition-old(.c-toast-right):only-child {
+.c__toast__region--slide-right .c__toast__item[data-exiting] {
+  pointer-events: none;
   animation: c__toast-slide-out-right
     var(--c--components--toast--slide-out-duration) ease-in both;
 }
@@ -217,6 +218,7 @@ $c__toast-edge: var(--c--globals--spacings--sm, 16px);
 
 @media (prefers-reduced-motion: reduce) {
   .c__toast__region .c__toast__item,
+  .c__toast__region .c__toast__item[data-exiting],
   .c__toast--disappear:not(.c__toast--no-animate) {
     animation: none;
   }
