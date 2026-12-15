@@ -198,6 +198,26 @@ test.describe("PDF preview, from reading to editing and back", () => {
     await expect(getPageInput(page)).toHaveValue("5");
   });
 
+  test("Keeps the page number when two pages are in view", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<TestFilePreview files={[pdfFile]} />);
+    await waitForPage(readPage(page, 1));
+    const { height } = await boxOf(readPage(page, 1));
+    // The end of page 3 at the top, page 4 in the middle and below.
+    await page
+      .locator(".pdf-preview__container .ReactVirtualized__Grid")
+      .evaluate((grid, top) => grid.scrollTo({ top }), (height + 16) * 3 - 200);
+    await waitForPage(readPage(page, 4));
+    await expect(getPageInput(page)).toHaveValue("4");
+
+    await startEditing(page, 4);
+    await expect(getPageInput(page)).toHaveValue("4");
+    await stopEditing(page, 4);
+    await expect(getPageInput(page)).toHaveValue("4");
+  });
+
   test("Goes back to reading at the same place when Done is clicked, with the annotations", async ({
     mount,
     page,

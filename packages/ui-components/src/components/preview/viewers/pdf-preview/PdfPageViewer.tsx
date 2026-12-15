@@ -46,7 +46,7 @@ export function PdfPageViewer({
   // the preview before: it would take the top of the document, where the
   // list starts, for the place the user is at.
   const [scrollTop, setScrollTop] = useState<number | null>(null);
-  const listHeightRef = useRef(0);
+  const [listHeight, setListHeight] = useState(0);
   const visiblePagesRef = useRef({ first: 1, last: 1 });
   const drawnPagesRef = useRef(new Set<number>());
   // Each scrollToPage call bumps this counter and captures its own id.
@@ -120,8 +120,8 @@ export function PdfPageViewer({
     () =>
       scrollTop === null
         ? null
-        : findRowAt(scrollTop + listHeightRef.current / 2).index + 1,
-    [scrollTop, findRowAt],
+        : findRowAt(scrollTop + listHeight / 2).index + 1,
+    [scrollTop, findRowAt, listHeight],
   );
 
   useEffect(() => {
@@ -206,16 +206,8 @@ export function PdfPageViewer({
   }, []);
 
   const handleScroll = useCallback(
-    ({
-      scrollTop: st,
-      clientHeight,
-    }: {
-      scrollTop: number;
-      clientHeight: number;
-    }) => {
-      listHeightRef.current = clientHeight;
-      setScrollTop((prev) => (prev === null ? null : st));
-    },
+    ({ scrollTop: st }: { scrollTop: number }) =>
+      setScrollTop((prev) => (prev === null ? null : st)),
     [],
   );
 
@@ -284,7 +276,7 @@ export function PdfPageViewer({
 
   return (
     <div className="pdf-preview__container" onClick={onClick}>
-      <AutoSizer>
+      <AutoSizer onResize={({ height }) => setListHeight(height)}>
         {({ height, width: autoWidth }) => {
           // When zoomed in the page content may exceed the viewport width.
           // The wrapper div is clamped to the viewport (autoWidth) and scrolls
