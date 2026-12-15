@@ -166,6 +166,14 @@ const SAMPLES: Array<{ category: MimeCategory; file: FilePreviewType }> = [
     category: MimeCategory.OTHER,
     file: fixture("other", "thing.xyz", "text/plain"),
   },
+  // Resolves from `isSuspicious`, whatever the mimetype is.
+  {
+    category: MimeCategory.SUSPICIOUS,
+    file: {
+      ...fixture("susp", "Archive.7z", "application/x-7z-compressed"),
+      isSuspicious: true,
+    },
+  },
   // Resolves from `isFolderAccessDenied`, whatever the mimetype is.
   {
     category: MimeCategory.DENIED,

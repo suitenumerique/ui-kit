@@ -2,7 +2,7 @@ import { Button } from ":/cunningham";
 import { IconSize } from ":/components/icon";
 import { Download } from ":/icons";
 import { useCustomTranslations } from ":/hooks/useCustomTranslations";
-import mimeSuspicious from ":/assets/files/icons/suspicious_file.svg";
+import mimeSuspicious from ":/assets/files/icons/mime-suspicious.png";
 import { PreviewMessage } from "../../components/preview-message/PreviewMessage";
 
 interface SuspiciousPreviewProps {

@@ -157,8 +157,7 @@
       "previous": "Anterior",
       "complete": "Entendido",
       "stepLabel": "Paso {current} de {total}: {title}",
-      "currentStepSuffix": " (actual)",
-      "contentRegionLabel": "Contenido del paso {current} de {total}"
+      "newWindow": "(se abre en una nueva ventana)"
     },
     "genericSupportForm": {
       "title": "Contactar con el equipo",
@@ -214,7 +213,9 @@
       "folderAccessDenied": {
         "description": "No tienes los permisos necesarios para abrir esta carpeta.",
         "close": "Cerrar",
-        "requestAccess": "Solicitar acceso"
+        "requestAccess": "Solicitar acceso",
+        "requestSent": "Solicitud enviada",
+        "requestError": "Se ha producido un error inesperado al solicitar el acceso. Por favor, inténtelo de nuevo más tarde."
       },
       "unsupported": {
         "title": "Archivo no compatible",

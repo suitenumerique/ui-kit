@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/experimental-ct-react";
+import type { Page } from "@playwright/test";
 import { TestFilePreview } from "../helpers/mount-preview";
 import { imageFile } from "../helpers/fixtures";
 import type { FilePreviewType } from "../../src/components/preview/types";
@@ -15,9 +16,8 @@ const folder: FilePreviewType = {
   isFolderAccessDenied: true,
 };
 
-const folderMiniSvg = readFileSync(
-  new URL("../../src/assets/files/icons/mime-folder-mini.svg", import.meta.url),
-  "utf8",
+const folderMiniPng = readFileSync(
+  new URL("../../src/assets/files/icons/mime-folder-mini.png", import.meta.url),
 );
 
 const deniedState = ".file-preview-no-access";
@@ -36,17 +36,12 @@ test("Uses the mini folder asset in the header and preserves the dotted name", a
 
   const icon = page.locator(".file-preview__title-wrapper img");
   await expect(icon).toBeVisible();
-  // Compare SVG geometry, so this works with both inlined assets and hashed URLs.
-  const paths = await icon.evaluate(async (image: HTMLImageElement) => {
-    const svg = await (await fetch(image.src)).text();
-    const document = new DOMParser().parseFromString(svg, "image/svg+xml");
-    return [...document.querySelectorAll("path")].map((path) =>
-      path.getAttribute("d"),
-    );
+  // Compare the image bytes, so this works with both inlined assets and hashed URLs.
+  const bytes = await icon.evaluate(async (image: HTMLImageElement) => {
+    const response = await fetch(image.src);
+    return [...new Uint8Array(await response.arrayBuffer())];
   });
-  expect(paths).toEqual(
-    [...folderMiniSvg.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]),
-  );
+  expect(Buffer.from(bytes)).toEqual(folderMiniPng);
   await expect(page.locator(`${deniedState} img`)).toBeVisible();
 });
 
@@ -304,6 +299,119 @@ const translations = [
     description: "No tienes los permisos necesarios para abrir esta carpeta.",
   },
 ];
+
+test(`requestAccessState="requested" on the file disables the button and shows the right label`, async ({
+  mount,
+  page,
+}) => {
+  await mount(
+    <TestFilePreview
+      files={[{ ...folder, requestAccessState: "requested" }]}
+      onRequestAccess={() => {}}
+    />,
+  );
+  const button = page.getByRole("button", { name: "Request sent", exact: true });
+  await expect(button).toBeVisible();
+  await expect(button).toBeDisabled();
+});
+
+test("Two denied folders keep independent request statuses across navigation", async ({
+  mount,
+  page,
+}) => {
+  const secondFolder = { ...folder, id: "second-folder", title: "Other.folder" };
+  const requested: string[] = [];
+  await mount(
+    <TestFilePreview
+      files={[folder, secondFolder]}
+      onRequestAccess={(file) => { requested.push(file.id); }}
+    />,
+  );
+
+  const next = page.locator(".file-preview__next-button button");
+
+  await page.getByRole("button", { name: "Request access", exact: true }).click();
+  await expect.poll(() => requested).toEqual([folder.id]);
+
+  // The second folder must have its own independent enabled button
+  await next.click();
+  await expect(page.locator(".file-preview__title")).toHaveText(secondFolder.title);
+  await expect(
+    page.getByRole("button", { name: "Request access", exact: true }),
+  ).toBeEnabled();
+
+  // Going back, the first folder must still show "Request sent" (disabled)
+  const previous = page.locator(".file-preview__previous-button button");
+  await previous.click();
+  await expect(page.locator(".file-preview__title")).toHaveText(folder.title);
+  await expect(
+    page.getByRole("button", { name: "Request sent", exact: true }),
+  ).toBeDisabled();
+});
+
+const errorToast = (page: Page) =>
+  page.locator(".c__toast__container").getByText(
+    "An unexpected error occurred while requesting access. Please try again later.",
+    { exact: true },
+  );
+
+test("A failed request shows an error toast and re-enables the button for a retry", async ({
+  mount,
+  page,
+}) => {
+  await mount(
+    <TestFilePreview
+      files={[folder]}
+      onRequestAccess={() => {}}
+      requestAccessShouldReject={true}
+    />,
+  );
+  const button = page.getByRole("button", { name: "Request access", exact: true });
+  await button.click();
+  await expect(errorToast(page)).toBeVisible();
+  await expect(button).toBeEnabled();
+});
+
+test("Two consecutive failures each show an error toast", async ({
+  mount,
+  page,
+}) => {
+  await mount(
+    <TestFilePreview
+      files={[folder]}
+      onRequestAccess={() => {}}
+      requestAccessShouldReject={true}
+    />,
+  );
+  const button = page.getByRole("button", { name: "Request access", exact: true });
+  await button.click();
+  await expect(errorToast(page)).toHaveCount(1);
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(errorToast(page)).toHaveCount(2);
+});
+
+test("Button is locked while the request is in flight, preventing double-submit", async ({
+  mount,
+  page,
+}) => {
+  let callCount = 0;
+  await mount(
+    <TestFilePreview
+      files={[folder]}
+      onRequestAccess={() => { callCount++; }}
+      requestAccessDelayMs={500}
+    />,
+  );
+  const requestButton = page.getByRole("button", { name: "Request access", exact: true });
+  await requestButton.click();
+  // Button stays locked (loader icon) while the request is in flight.
+  await expect(requestButton).toBeDisabled();
+  await requestButton.click({ force: true });
+  // After the request resolves, the button transitions to "Request sent".
+  await expect(page.getByRole("button", { name: "Request sent", exact: true })).toBeDisabled({ timeout: 1000 });
+  expect(callCount).toBe(1);
+});
 
 for (const { locale, close, request, description } of translations) {
   test(`Long folder names and ${locale} actions fit a narrow screen`, async ({

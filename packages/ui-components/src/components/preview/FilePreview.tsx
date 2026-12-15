@@ -45,6 +45,7 @@ import { WopiOpenInEditor } from "./viewers/wopi/WopiOpenInEditor";
 import { OPEN_DELAY } from "./viewers/pdf-preview/pdfConsts";
 import { OutdatedBrowserPreview } from "./viewers/pdf-preview/OutdatedBrowserPreview";
 import { MenuItemAction } from ":/components/menu";
+import { ToastProvider } from ":/components/toast/ToastProvider";
 
 // Lazy-load PDF rendering — react-pdf + pdfjs-dist + react-virtualized weigh
 // over a megabyte gzipped, and most previews aren't PDFs. We narrow the
@@ -116,8 +117,13 @@ interface FilePreviewProps {
   /** The consuming app takes the signature off `savedSignatures`. */
   onHideSignature?: (id: string) => void;
   onOpenInEditor?: (file: FilePreviewType) => void;
-  /** The consuming app handles the access request and its feedback. */
-  onRequestAccess?: (file: FilePreviewType) => void;
+  /**
+   * Called when the user requests access to a denied folder. Return a Promise:
+   * the button is locked while it is pending, and a failure shows an error toast.
+   * Do not show your own error toast. On success, set the file's
+   * `requestAccessState` to `"requested"`.
+   */
+  onRequestAccess?: (file: FilePreviewType) => Promise<void>;
 }
 
 export const FilePreview = ({
@@ -148,6 +154,8 @@ export const FilePreview = ({
   const [pdfThumbnailSidebarOpen, setPdfThumbnailSidebarOpen] = useState(false);
   const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
   const [pdfEditionMode, setPdfEditionMode] = useState(false);
+  const [fileAccessRequestedIds, setFileAccessRequestedIds] = useState(new Set<string>());
+
 
   const data: FilePreviewData[] = useMemo(() => {
     return files?.map((file) => ({
@@ -202,13 +210,34 @@ export const FilePreview = ({
     }
 
     if (currentFile.isFolderAccessDenied) {
+      const handleRequestAccess = onRequestAccess
+        ? async (file: FilePreviewType) => {
+            setFileAccessRequestedIds((prev) => new Set(prev).add(file.id));
+            try {
+              await onRequestAccess(file);
+            } catch (err) {
+              setFileAccessRequestedIds((prev) => {
+                const next = new Set(prev);
+                next.delete(file.id);
+                return next;
+              });
+              throw err;
+            }
+          }
+        : undefined;
+      const fileWithAccessState = fileAccessRequestedIds.has(currentFile.id)
+        ? { ...currentFile, requestAccessState: "requested" as const }
+        : currentFile;
       return (
-        <NoAccessPreview
-          file={currentFile}
-          onClose={onClose}
-          hideCloseButton={hideCloseButton}
-          onRequestAccess={onRequestAccess}
-        />
+        <ToastProvider>
+          <NoAccessPreview
+            key={currentFile.id}
+            file={fileWithAccessState}
+            onClose={onClose}
+            hideCloseButton={hideCloseButton}
+            onRequestAccess={handleRequestAccess}
+          />
+        </ToastProvider>
       );
     }
 
@@ -345,10 +374,9 @@ export const FilePreview = ({
   }, [openedFileId, data]);
 
   useEffect(() => {
+    if (!currentFile) return;
     onChangeFile?.(currentFile);
-    if (currentFile) {
-      onFileOpen?.(currentFile);
-    }
+    onFileOpen?.(currentFile);
   }, [currentFile]);
 
   useEffect(() => {
