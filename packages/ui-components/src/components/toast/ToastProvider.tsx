@@ -302,8 +302,8 @@ export const ToastProvider = ({
 
   return (
     <ToastContext.Provider value={context}>
-      {/* No `aria-label`: the region registers for F6 only when its label
-          changes after it mounts, which the built-in count-based one does. */}
+      {/* Translates the name screen readers give the region, e.g. "2 notifications".
+          No `aria-label`: F6 only works with this built-in name. */}
       <I18nProvider locale={currentLocale}>
         <ToastRegion
           queue={queue}
