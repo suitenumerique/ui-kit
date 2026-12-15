@@ -4,6 +4,7 @@ import {
   GlobalWorkerOptions,
   AnnotationEditorType,
   AnnotationEditorParamsType,
+  type AnnotationEditorUIManager,
   PDFDocumentProxy,
 } from "pdfjs-dist";
 import {
@@ -13,6 +14,7 @@ import {
 } from "pdfjs-dist/web/pdf_viewer.mjs";
 import type { SignatureEditor } from "pdfjs-dist/types/src/display/editor/signature";
 import type { SavedSignature } from "../../types";
+import { watchAnnotationBoxes } from "./annotationBoxes";
 import { createSignatureManager } from "./signatureManager";
 import { readSignature } from "./signatureData";
 
@@ -25,9 +27,6 @@ import { readSignature } from "./signatureData";
 /* Values of AnnotationEditorType: NONE (0), FREETEXT (3), SIGNATURE (101)… */
 export type EditorMode =
   (typeof AnnotationEditorType)[keyof typeof AnnotationEditorType];
-
-/** Size (in PDF points) and colour (#rrggbb) of the texts. */
-export type TextStyle = { size: number; colour: string };
 
 interface UsePdfEditorOptions {
   src: string;
@@ -90,11 +89,6 @@ export function usePdfEditor({
   const [editorMode, setEditorMode] = useState<EditorMode>(
     AnnotationEditorType.NONE,
   );
-  /* Size and colour pdf.js writes the texts with. */
-  const [textStyle, setTextStyle] = useState<TextStyle>({
-    size: 10,
-    colour: "#000000",
-  });
   /* Empty box waiting for a signature. null: signature window closed. */
   const [signatureEditor, setSignatureEditor] =
     useState<SignatureEditor | null>(null);
@@ -136,28 +130,21 @@ export function usePdfEditor({
     // 2. What pdf.js tells, copied into React state.
     eventBus.on("pagesinit", () => {
       viewer.currentScaleValue = "page-width";
+      /* Setting the scale scrolls to page 1, which puts it under the toolbar. */
+      container.scrollTop = 0;
       onViewerReadyRef.current?.(viewer);
     });
     /* Created in setDocument(): pdf.js can now edit the PDF. */
-    eventBus.on("annotationeditoruimanager", () => setEditorReady(true));
+    eventBus.on(
+      "annotationeditoruimanager",
+      ({ uiManager }: { uiManager: AnnotationEditorUIManager }) => {
+        watchAnnotationBoxes(container, uiManager, abortController.signal);
+        setEditorReady(true);
+      },
+    );
     /* pdf.js switches tools asynchronously: follow its actual tool. */
     eventBus.on("annotationeditormodechanged", (event: { mode: EditorMode }) =>
       setEditorMode(event.mode),
-    );
-    /*
-      Size and colour pdf.js writes with: the defaults at start, then
-      those of each text selected or created. The toolbar shows them.
-    */
-    eventBus.on(
-      "annotationeditorparamschanged",
-      ({ details }: { details: [number, unknown][] }) => {
-        for (const [type, value] of details) {
-          if (type === AnnotationEditorParamsType.FREETEXT_SIZE)
-            setTextStyle((style) => ({ ...style, size: value as number }));
-          if (type === AnnotationEditorParamsType.FREETEXT_COLOR)
-            setTextStyle((style) => ({ ...style, colour: value as string }));
-        }
-      },
     );
 
     // 3. The PDF: the saved one if any, the original otherwise.
@@ -188,11 +175,11 @@ export function usePdfEditor({
     };
   }, [src, pdfWorkerSrc, pdfAssetsUrl, savedPdfData]);
 
-  /* Sends a parameter to pdf.js: create a box, or set a text's size or colour. */
-  const sendParam = (type: number, value?: number | string | object) =>
+  /* Asks pdf.js for a signature's box, on the page in view. */
+  const createBox = (value?: object) =>
     eventBusRef.current?.dispatch("switchannotationeditorparams", {
       source: viewerRef.current,
-      type,
+      type: AnnotationEditorParamsType.CREATE,
       value,
     });
 
@@ -204,24 +191,11 @@ export function usePdfEditor({
     viewer.annotationEditorMode = { mode: next }; // an object, not a number
   };
 
-  /** Size of the selected texts, and of the next ones. */
-  const setTextSize = (size: number) => {
-    setTextStyle((style) => ({ ...style, size }));
-    sendParam(AnnotationEditorParamsType.FREETEXT_SIZE, size);
-  };
-
-  /** Colour of the selected texts, and of the next ones. */
-  const setTextColour = (colour: string) => {
-    setTextStyle((style) => ({ ...style, colour }));
-    sendParam(AnnotationEditorParamsType.FREETEXT_COLOR, colour);
-  };
-
   /**
    * pdf.js places an empty box on the page in view, then calls the
    * signature manager's getSignature(), which opens the window.
    */
-  const openSignatureWindow = () =>
-    sendParam(AnnotationEditorParamsType.CREATE);
+  const openSignatureWindow = () => createBox();
 
   const closeSignatureWindow = () => setSignatureEditor(null);
 
@@ -231,9 +205,7 @@ export function usePdfEditor({
    */
   const addSavedSignature = ({ src }: SavedSignature) =>
     readSignature(src)
-      .then((signatureData) =>
-        sendParam(AnnotationEditorParamsType.CREATE, { signatureData }),
-      )
+      .then((signatureData) => createBox({ signatureData }))
       .catch((error) => console.error("Signature loading error:", error));
 
   /** Writes the annotations into a new PDF, then shows it in their place. */
@@ -246,11 +218,8 @@ export function usePdfEditor({
     containerRef,
     editorReady,
     editorMode,
-    textStyle,
     signatureEditor,
     toggleMode,
-    setTextSize,
-    setTextColour,
     openSignatureWindow,
     closeSignatureWindow,
     addSavedSignature,

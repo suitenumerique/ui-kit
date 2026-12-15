@@ -16,7 +16,8 @@ import { SignatureWindow } from "./SignatureWindow";
   PDF editor built on pdf.js: adds texts and signatures to a PDF, then
   saves them into a new PDF.
   - usePdfEditor.ts: the pdf.js side (viewer, loading, state, actions).
-  - PdfEditorToolbar.tsx: the tools and their options.
+  - PdfEditorToolbar.tsx: the tools and the "Done" button, over the pages.
+  - annotationBoxes.ts: the size buttons under a text, the saved annotations.
   - SignatureMenu.tsx: the saved signatures, and "New signature".
   - SignatureWindow.tsx, signatureManager.ts: a new signature, from a photo.
   - signatureData.ts: turns a saved signature into what pdf.js places.
@@ -64,32 +65,16 @@ export function PdfEditor({
   });
 
   return (
-    <div
-      className="pdf-editor"
-      style={{
-        position: "absolute",
-        inset: 0,
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
+    <div className="pdf-editor">
       <PdfEditorToolbar
         pdfEditor={pdfEditor}
         savedSignatures={savedSignatures}
         onHideSignature={onHideSignature}
       />
 
-      {/*
-        pdf.js requires an absolutely positioned container: this relative
-        wrapper takes the space left by the toolbar, the container fills it.
-      */}
-      <div style={{ position: "relative", flex: 1 }}>
-        <div
-          ref={pdfEditor.containerRef}
-          style={{ position: "absolute", inset: 0, overflow: "auto" }}
-        >
-          <div className="pdfViewer" />
-        </div>
+      {/* The container pdf.js scrolls, under the toolbar. */}
+      <div ref={pdfEditor.containerRef} className="pdf-editor__viewer">
+        <div className="pdfViewer" />
       </div>
 
       {/*

@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { AnnotationEditorType } from "pdfjs-dist";
 import { Button } from ":/cunningham";
+import { IconSize } from ":/components/icon";
+import { FormatText, Signature } from ":/icons";
 import type { SavedSignature } from "../../types";
 import { SignatureMenu } from "./SignatureMenu";
 import type { EditorMode, PdfEditorControls } from "./usePdfEditor";
 
 const { FREETEXT, SIGNATURE } = AnnotationEditorType;
 
-/* Text sizes offered, in PDF points. */
-const TEXT_SIZES = [8, 10, 13, 16, 20, 28];
-
 /**
- * Toolbar of the PDF editor: the tools, the options of the active tool,
- * and the save button.
+ * Toolbar of the PDF editor, floating over the pages: the tools in the
+ * middle, "Done" on the right, which saves the annotations. The options of
+ * an annotation are under it, on the page (see annotationBoxes.ts).
  */
 export function PdfEditorToolbar({
   pdfEditor,
@@ -23,15 +23,10 @@ export function PdfEditorToolbar({
   savedSignatures?: SavedSignature[];
   onHideSignature?: (id: string) => void;
 }) {
-  const { editorReady, editorMode, textStyle } = pdfEditor;
+  const { editorReady, editorMode } = pdfEditor;
   const [signatureMenuOpen, setSignatureMenuOpen] = useState(false);
   /* pdf.js turns the tool on asynchronously: the menu waits for it. */
   const signatureMenuShown = signatureMenuOpen && editorMode === SIGNATURE;
-
-  // A text read from a saved PDF can have a size off the list.
-  const textSizes = [...new Set([...TEXT_SIZES, textStyle.size])].sort(
-    (a, b) => a - b,
-  );
 
   /*
     Look of a tool's button. Cunningham's `active` prop has no style: the
@@ -40,8 +35,8 @@ export function PdfEditorToolbar({
   */
   const toolButton = (mode: EditorMode) =>
     ({
-      variant: editorMode === mode ? "primary" : "tertiary",
-      color: "neutral",
+      variant: editorMode === mode ? "secondary" : "tertiary",
+      color: "brand",
       size: "small",
       disabled: !editorReady,
       "aria-pressed": editorMode === mode,
@@ -54,62 +49,44 @@ export function PdfEditorToolbar({
   };
 
   return (
-    <div style={{ display: "flex", gap: 8, padding: 8 }}>
-      <Button
-        {...toolButton(FREETEXT)}
-        onClick={() => pdfEditor.toggleMode(FREETEXT)}
-      >
-        Text
-      </Button>
-
-      <SignatureMenu
-        isOpen={signatureMenuShown}
-        onOpenChange={setSignatureMenuOpen}
-        signatures={savedSignatures}
-        onSelect={pdfEditor.addSavedSignature}
-        onHide={onHideSignature}
-        onNew={pdfEditor.openSignatureWindow}
-      >
+    <div className="pdf-editor__toolbar">
+      <div className="pdf-editor__tools">
         <Button
-          {...toolButton(SIGNATURE)}
-          aria-haspopup="dialog"
-          aria-expanded={signatureMenuShown}
-          onClick={openSignatureMenu}
+          {...toolButton(FREETEXT)}
+          icon={<FormatText size={IconSize.SMALL} aria-hidden />}
+          onClick={() => pdfEditor.toggleMode(FREETEXT)}
         >
-          Signature
+          Text
         </Button>
-      </SignatureMenu>
 
-      {editorMode === FREETEXT && (
-        <div>
-          <select
-            aria-label="Font size"
-            value={textStyle.size}
-            onChange={(e) => pdfEditor.setTextSize(Number(e.target.value))}
+        <div className="pdf-editor__tools-separator" />
+
+        <SignatureMenu
+          isOpen={signatureMenuShown}
+          onOpenChange={setSignatureMenuOpen}
+          signatures={savedSignatures}
+          onSelect={pdfEditor.addSavedSignature}
+          onHide={onHideSignature}
+          onNew={pdfEditor.openSignatureWindow}
+        >
+          <Button
+            {...toolButton(SIGNATURE)}
+            icon={<Signature size={IconSize.SMALL} aria-hidden />}
+            aria-haspopup="dialog"
+            aria-expanded={signatureMenuShown}
+            onClick={openSignatureMenu}
           >
-            {textSizes.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-          <input
-            type="color"
-            aria-label="Text colour"
-            value={textStyle.colour}
-            onChange={(e) => pdfEditor.setTextColour(e.target.value)}
-          />
-        </div>
-      )}
+            Signature
+          </Button>
+        </SignatureMenu>
+      </div>
 
       <Button
-        variant="secondary"
-        color="neutral"
-        size="small"
+        className="pdf-editor__done"
         disabled={!editorReady}
         onClick={pdfEditor.saveAnnotatedPdf}
       >
-        Save Annotated PDF
+        Done
       </Button>
     </div>
   );

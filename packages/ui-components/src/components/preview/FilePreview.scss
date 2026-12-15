@@ -108,6 +108,12 @@
   min-width: 0;
   transition: all 0.3s ease-in-out;
   width: 100%;
+
+  // In the flow, unlike on its own: the sidebar would hide its "Done" button.
+  > .pdf-editor {
+    position: relative;
+    height: 100%;
+  }
 }
 
 .file-preview-sidebar {
