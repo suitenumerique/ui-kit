@@ -184,12 +184,12 @@ const rotatePages = async (page: Page, rotation: Rotation) => {
 
 /** Zoom in by half. Returns the width of the page before zooming. */
 const zoomIn = async (page: Page) => {
-  const fittedWidth = await drawnPageWidth(page);
+  const initialWidth = await drawnPageWidth(page);
   await setView(page, { scale: (await getView(page)).scale * 1.5 });
   await expect
     .poll(() => drawnPageWidth(page))
-    .toBeGreaterThan(fittedWidth * 1.25);
-  return fittedWidth;
+    .toBeGreaterThan(initialWidth * 1.25);
+  return initialWidth;
 };
 
 /** Bring page `pageNumber` to the top of the viewer. */
@@ -213,7 +213,7 @@ const saveAnnotations = async (
   test.slow();
   const viewerBefore = await page.evaluateHandle(() => window.pdfViewer);
   await page.getByRole("button", { name: "Done" }).click();
-  // PdfEditor builds a new viewer for the saved PDF, back on page 1.
+  // The preview loads the saved PDF: the editor builds a new viewer for it.
   await page.waitForFunction(
     (before) => !!window.pdfViewer && window.pdfViewer !== before,
     viewerBefore,
@@ -534,13 +534,10 @@ test.beforeEach(async ({ mount, page }) => {
   saved in the wrong place.
 */
 test.describe("PDF Editor view settings", () => {
-  test("Opens the 9 pages upright, fitted to the width, on page 1", async ({
-    page,
-  }) => {
+  test("Opens the 9 pages upright, on page 1", async ({ page }) => {
     expect(await getView(page)).toMatchObject({
       pagesCount: 9,
       rotation: 0,
-      scaleValue: "page-width",
       pageNumber: 1,
     });
     await expect(page.locator(".page")).toHaveCount(9);
@@ -577,22 +574,26 @@ test.describe("PDF Editor view settings", () => {
     await expect.poll(() => pageShape(page)).toBe("portrait");
   });
 
-  test("currentScale zooms the pages, currentScaleValue fits them again", async ({
+  test("currentScale zooms the pages, currentScaleValue fits them to the viewer", async ({
     page,
   }) => {
-    const fittedWidth = await drawnPageWidth(page);
+    const initialWidth = await drawnPageWidth(page);
 
     await setView(page, { scale: (await getView(page)).scale * 1.5 });
     await expect
-      .poll(async () => (await drawnPageWidth(page)) / fittedWidth)
+      .poll(async () => (await drawnPageWidth(page)) / initialWidth)
       .toBeCloseTo(1.5, 1);
 
+    const { width: viewerWidth, height: viewerHeight } =
+      (await viewerContainer(page).boundingBox())!;
     await setView(page, { scaleValue: "page-width" });
-    await expect.poll(() => drawnPageWidth(page)).toBeCloseTo(fittedWidth, 0);
+    await expect
+      .poll(async () => (await drawnPageWidth(page)) / viewerWidth)
+      .toBeGreaterThan(0.95);
+    expect(await drawnPageWidth(page)).toBeLessThanOrEqual(viewerWidth);
 
     // "page-fit" shows the whole page: its height fits in the viewer.
     await setView(page, { scaleValue: "page-fit" });
-    const viewerHeight = (await viewerContainer(page).boundingBox())!.height;
     await expect
       .poll(async () => (await drawnPage(page).boundingBox())!.height)
       .toBeLessThanOrEqual(viewerHeight);
@@ -613,12 +614,12 @@ test.describe("PDF Editor view settings", () => {
     await setView(page, { scrollTop: 100 });
     await expect.poll(async () => (await getView(page)).scrollTop).toBe(100);
 
-    // Fitted to the width, the page leaves nothing to scroll sideways…
+    // Narrower than the viewer, the page leaves nothing to scroll sideways…
     await setView(page, { scrollLeft: 100 });
     expect((await getView(page)).scrollLeft).toBe(0);
 
-    // …zoomed in, it does.
-    await zoomIn(page);
+    // …twice as wide, it does.
+    await setView(page, { scale: (await getView(page)).scale * 2 });
     await setView(page, { scrollLeft: 100 });
     await expect.poll(async () => (await getView(page)).scrollLeft).toBe(100);
   });
@@ -655,15 +656,17 @@ test.describe("PDF Editor annotations", () => {
     test("Keeps the place and size of a text added on a zoomed page once saved", async ({
       page,
     }) => {
-      const fittedWidth = await zoomIn(page);
+      const initialWidth = await zoomIn(page);
       const editor = await addText(page, { x: 0.2, y: 0.1 }, "Zoomed note");
       const inserted = await boxOnPage(page, editor);
 
       const saved = await saveAnnotations(page, "freeTextAnnotation");
       await expect(saved).toHaveText("Zoomed note");
 
-      // The saved PDF opens fitted to the width again…
-      await expect.poll(() => drawnPageWidth(page)).toBeCloseTo(fittedWidth, 0);
+      // The saved PDF opens at the zoom of the preview again…
+      await expect
+        .poll(() => drawnPageWidth(page))
+        .toBeCloseTo(initialWidth, 0);
       // …and the text takes the same share of the page as when it was typed.
       expectSameBox(await boxOnPage(page, saved), inserted);
     });
@@ -1155,12 +1158,14 @@ test.describe("PDF Editor annotations", () => {
     test("Keeps the place and size of a signature added on a zoomed page once saved", async ({
       page,
     }) => {
-      const fittedWidth = await zoomIn(page);
+      const initialWidth = await zoomIn(page);
       const editor = await addSignature(page);
       const inserted = await boxOnPage(page, editor);
 
       const saved = await saveAnnotations(page, "stampAnnotation");
-      await expect.poll(() => drawnPageWidth(page)).toBeCloseTo(fittedWidth, 0);
+      await expect
+        .poll(() => drawnPageWidth(page))
+        .toBeCloseTo(initialWidth, 0);
       expectSameBox(await boxOnPage(page, saved), inserted);
     });
   });

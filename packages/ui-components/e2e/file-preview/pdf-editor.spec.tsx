@@ -30,22 +30,16 @@ test.describe("PDF Editor", () => {
     ).toBeAttached({ timeout: 10000 });
   });
 
-  test("Fits the first page to the container width", async ({
+  test("Gives the pages the width they have in the viewer", async ({
     mount,
     page,
   }) => {
     await mount(<TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
     await expect(pageCanvas(page, 1)).toBeVisible({ timeout: 10000 });
 
-    // The editor fills the viewport (position: absolute; inset: 0). Without
-    // the "page-width" scale, pdf.js draws an A4 page about 800px wide.
-    const viewportWidth = page.viewportSize()!.width;
+    // BASE_WIDTH, at 100 %.
     const firstPage = page.locator('.page[data-page-number="1"]');
-    await expect(async () => {
-      const box = await firstPage.boundingBox();
-      expect(box!.width).toBeGreaterThan(viewportWidth * 0.9);
-      expect(box!.width).toBeLessThanOrEqual(viewportWidth);
-    }).toPass({ timeout: 10000 });
+    expect((await firstPage.boundingBox())!.width).toBeCloseTo(800, 0);
   });
 
   test("Floats the tools over the pages, centred, with the Done button on the right", async ({
@@ -65,12 +59,11 @@ test.describe("PDF Editor", () => {
     const doneBox = (await done.boundingBox())!;
     expect(viewportWidth - (doneBox.x + doneBox.width)).toBeLessThan(20);
 
-    // At first, they hide nothing of the first page…
+    // No room is made for them: the first page starts behind them, as high
+    // as in the viewer (PAGE_GAP)…
     const firstPage = page.locator('.page[data-page-number="1"] .canvasWrapper');
-    expect((await firstPage.boundingBox())!.y).toBeGreaterThan(
-      toolsBox.y + toolsBox.height,
-    );
-    // …then stay in place when the pages scroll behind them.
+    expect((await firstPage.boundingBox())!.y).toBeCloseTo(16, 0);
+    // …and they stay in place when the pages scroll.
     await page.mouse.move(viewportWidth / 2, 400);
     await page.mouse.wheel(0, 300);
     await expect
@@ -78,6 +71,25 @@ test.describe("PDF Editor", () => {
       .toBeLessThan(0);
     expect(await tools.boundingBox()).toEqual(toolsBox);
     expect(await done.boundingBox()).toEqual(doneBox);
+  });
+
+  test("Keeps all its buttons on one line on a phone", async ({
+    mount,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await mount(<TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
+    await expect(pageCanvas(page, 1)).toBeVisible({ timeout: 10000 });
+
+    let right = 0;
+    for (const name of ["Text", "Signature", "Cancel", "Done"]) {
+      const button = page.getByRole("button", { name, exact: true });
+      const { x, y, width } = (await button.boundingBox())!;
+      expect(x, `${name} covers the previous one`).toBeGreaterThanOrEqual(right);
+      expect(y, `${name} is on another line`).toBeLessThan(20);
+      right = x + width;
+    }
+    expect(right).toBeLessThanOrEqual(360);
   });
 
   test("Draws the content of the first page", async ({ mount, page }) => {

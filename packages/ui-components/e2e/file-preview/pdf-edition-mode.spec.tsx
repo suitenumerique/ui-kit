@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/experimental-ct-react";
 import { TestFilePreview } from "../helpers/mount-preview";
-import { pdfFile } from "../helpers/fixtures";
+import { imageFile, pdfFile } from "../helpers/fixtures";
 import { waitForPdfReady } from "../helpers/pdf-helpers";
 import {
   hideSignatureButton,
@@ -13,10 +13,11 @@ import {
 const EDITOR_CHUNK = /\/PdfEditor-[\w-]+\.js$/;
 
 test.describe("PDF edition mode", () => {
-  test("Keeps the preview on screen while the editor code loads", async ({
+  test("Keeps the pages on screen while the editor code loads", async ({
     mount,
     page,
   }) => {
+    test.slow();
     // Hold the editor's lazy chunk until the test releases it: on a test
     // machine it arrives too fast to tell the two behaviours apart.
     let release!: () => void;
@@ -33,15 +34,70 @@ test.describe("PDF edition mode", () => {
     await page.getByRole("button", { name: "Edit" }).click();
     await chunkRequested;
 
-    // The toggle runs in a transition, so React keeps the preview until the
-    // editor is ready. Without it, Suspense would show its empty fallback.
-    await expect(page.locator(".pdf-preview")).toBeVisible();
+    // The toggle runs in a transition, so React keeps the pages until the
+    // editor is ready. Without it, Suspense would show the loading skeleton.
+    await expect(
+      page.locator(".pdf-preview__container .react-pdf__Page").first(),
+    ).toBeVisible();
 
     release();
     await expect(
       page.locator(".pdfViewer .page canvas").first(),
     ).toBeVisible({ timeout: 10000 });
-    await expect(page.locator(".pdf-preview")).not.toBeAttached();
+    // A copy of the pages stays until the editor has drawn its own, which
+    // takes WebKit time when busy.
+    await expect(
+      page.locator(".pdf-preview__container .react-pdf__Page"),
+    ).toHaveCount(0, { timeout: 30000 });
+    // The editor takes the place of the pages only: the preview stays.
+    await expect(page.locator(".pdf-preview")).toBeVisible();
+  });
+
+  test("Does not go to another file while editing, with the arrows or the keyboard", async ({
+    mount,
+    page,
+  }) => {
+    // The preview, then the editor: WebKit needs time when busy.
+    test.slow();
+    await mount(
+      <TestFilePreview
+        files={[imageFile, pdfFile, imageFile]}
+        initialIndexFile={1}
+      />,
+    );
+    await waitForPdfReady(page);
+    const previous = page.getByRole("button", { name: "Previous" });
+    const next = page.getByRole("button", { name: "Next" });
+    await expect(previous).toBeEnabled();
+    await expect(next).toBeEnabled();
+
+    const edit = page.getByRole("button", { name: "Edit" });
+    await edit.click();
+    const textTool = page.getByRole("button", { name: "Text", exact: true });
+    await expect(textTool).toBeEnabled({ timeout: 30000 });
+    await expect(previous).toHaveCount(0);
+    await expect(next).toHaveCount(0);
+
+    // In a text box, the arrow keys move the cursor.
+    await textTool.click();
+    await page
+      .locator('.page[data-page-number="1"] .annotationEditorLayer')
+      .click();
+    const text = page.locator(".freeTextEditor .internal");
+    await expect(text).toBeFocused();
+    await page.keyboard.type("ac");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.type("b");
+    await expect(text).toHaveText("abc");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".pdf-editor")).toBeVisible();
+
+    // Back to reading, so are the arrows.
+    await edit.click();
+    await waitForPdfReady(page);
+    await next.click();
+    await expect(page.locator(".pdf-preview")).toHaveCount(0);
   });
 
   test("Keeps the Done button in view when the information panel opens", async ({
