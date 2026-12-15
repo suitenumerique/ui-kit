@@ -11,7 +11,8 @@ const { FREETEXT, SIGNATURE } = AnnotationEditorType;
 
 /**
  * Toolbar of the PDF editor, floating over the pages: the tools in the
- * middle, "Done" on the right, which saves the annotations. The options of
+ * middle, then "Cancel" and "Done" on the right, which both leave the
+ * editor: "Done" saves the annotations, "Cancel" drops them. The options of
  * an annotation are under it, on the page (see annotationBoxes.ts).
  */
 export function PdfEditorToolbar({
@@ -56,7 +57,7 @@ export function PdfEditorToolbar({
           icon={<FormatText size={IconSize.SMALL} aria-hidden />}
           onClick={() => pdfEditor.toggleMode(FREETEXT)}
         >
-          Text
+          <span className="pdf-editor__tool-name">Text</span>
         </Button>
 
         <div className="pdf-editor__tools-separator" />
@@ -76,18 +77,24 @@ export function PdfEditorToolbar({
             aria-expanded={signatureMenuShown}
             onClick={openSignatureMenu}
           >
-            Signature
+            <span className="pdf-editor__tool-name">Signature</span>
           </Button>
         </SignatureMenu>
       </div>
 
-      <Button
-        className="pdf-editor__done"
-        disabled={!editorReady}
-        onClick={pdfEditor.saveAnnotatedPdf}
-      >
-        Done
-      </Button>
+      <div className="pdf-editor__actions">
+        <Button
+          className="pdf-editor__cancel"
+          variant="bordered"
+          color="neutral"
+          onClick={pdfEditor.cancel}
+        >
+          Cancel
+        </Button>
+        <Button disabled={!editorReady} onClick={pdfEditor.saveAnnotatedPdf}>
+          Done
+        </Button>
+      </div>
     </div>
   );
 }

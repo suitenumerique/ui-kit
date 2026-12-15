@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -9,22 +10,16 @@ import {
 import { Page } from "react-pdf";
 import { AutoSizer, List } from "react-virtualized";
 import type { ListRowRenderer, Index } from "react-virtualized";
-import { useDebouncedResize } from "./useDebouncedResize";
+import { PAGE_GAP } from "./pdfConsts";
+import {
+  type PdfViewerHandle,
+  type PdfViewerProps,
+} from "./pdfViewerTypes";
 import { FALLBACK_RATIO, type PageDimensionsMap } from "./usePdfPageDimensions";
+import { usePdfPageWidth } from "./usePdfPageWidth";
 
-const PAGE_GAP = 16;
-const BASE_WIDTH = 800;
-const PAGE_MARGIN = 32;
-
-export interface PdfPageViewerHandle {
-  scrollToPage: (page: number) => void;
-}
-
-interface PdfPageViewerProps {
+interface PdfPageViewerProps extends PdfViewerProps {
   numPages: number;
-  zoom: number;
-  onCurrentPageChange: (page: number) => void;
-  onClick: (e: React.MouseEvent<HTMLDivElement>) => void;
   pageDimensions: PageDimensionsMap;
   requestPageDimension: (page: number) => void;
   ensurePageDimensions: (pages: number[]) => Promise<PageDimensionsMap>;
@@ -33,30 +28,34 @@ interface PdfPageViewerProps {
 export function PdfPageViewer({
   numPages,
   zoom,
+  initialPosition,
+  onPositionChange,
   onCurrentPageChange,
+  onPagesDrawn,
+  onLeave,
   onClick,
   pageDimensions,
   requestPageDimension,
   ensurePageDimensions,
   ref,
-}: PdfPageViewerProps & { ref?: React.Ref<PdfPageViewerHandle> }) {
+}: PdfPageViewerProps & { ref?: React.Ref<PdfViewerHandle> }) {
   const listRef = useRef<List>(null);
+  const horizontalScrollRef = useRef<HTMLDivElement>(null);
   const prevZoomRef = useRef(zoom);
-  const [scrollTop, setScrollTop] = useState(0);
+  // null until the pages are at `initialPosition`. Nothing is reported to
+  // the preview before: it would take the top of the document, where the
+  // list starts, for the place the user is at.
+  const [scrollTop, setScrollTop] = useState<number | null>(null);
   const listHeightRef = useRef(0);
+  const visiblePagesRef = useRef({ first: 1, last: 1 });
+  const drawnPagesRef = useRef(new Set<number>());
   // Each scrollToPage call bumps this counter and captures its own id.
   // When a later call supersedes an earlier one, the earlier one checks
   // the counter in its async tail and bails — otherwise dimensions arriving
   // late for a stale target can clobber the user's newest jump.
   const scrollJumpIdRef = useRef(0);
 
-  const size = useDebouncedResize();
-
-  const width = useMemo(() => {
-    return BASE_WIDTH + PAGE_MARGIN > size.width
-      ? size.width - PAGE_MARGIN
-      : BASE_WIDTH;
-  }, [size.width]);
+  const width = usePdfPageWidth();
 
   // Per-page aspect ratio (height / width) from pdfjs.
   const getRatio = useCallback(
@@ -94,38 +93,60 @@ export function PdfPageViewer({
 
     if (prevZoomRef.current !== zoom && listRef.current) {
       const ratio = zoom / prevZoomRef.current;
-      const newScrollTop = Math.round(scrollTop * ratio);
+      const newScrollTop = Math.round((scrollTop ?? 0) * ratio);
 
       listRef.current.scrollToPosition(newScrollTop);
       prevZoomRef.current = zoom;
     }
   }, [zoom, width, pageDimensions, numPages]);
 
-  // Find which page contains the vertical center of the viewport by walking
-  // cumulative row heights until we pass the midpoint.
-  const currentPage = useMemo(() => {
-    if (numPages === 0) return 1;
-
-    const viewportCenter = scrollTop + listHeightRef.current / 2;
-
-    let offset = 0;
-    for (let i = 0; i < numPages; i++) {
-      const h = rowHeightForIndex(i);
-      if (offset + h > viewportCenter) {
-        return i + 1;
+  // Find which row contains the vertical offset `y` by walking cumulative row
+  // heights until we pass it.
+  const findRowAt = useCallback(
+    (y: number) => {
+      let top = 0;
+      let index = 0;
+      while (index < numPages - 1 && top + rowHeightForIndex(index) <= y) {
+        top += rowHeightForIndex(index);
+        index++;
       }
-      offset += h;
-    }
+      return { index, top };
+    },
+    [numPages, rowHeightForIndex],
+  );
 
-    return numPages;
-  }, [scrollTop, numPages, rowHeightForIndex]);
+  // The page containing the vertical center of the viewport.
+  const currentPage = useMemo(
+    () =>
+      scrollTop === null
+        ? null
+        : findRowAt(scrollTop + listHeightRef.current / 2).index + 1,
+    [scrollTop, findRowAt],
+  );
 
   useEffect(() => {
-    onCurrentPageChange(currentPage);
+    if (currentPage !== null) onCurrentPageChange(currentPage);
   }, [currentPage]);
 
-  const scrollToPage = useCallback(
-    (page: number) => {
+  const reportPosition = () => {
+    const horizontalScroll = horizontalScrollRef.current;
+    if (scrollTop === null || !horizontalScroll) return;
+    const { index, top } = findRowAt(scrollTop);
+    const { scrollLeft, scrollWidth, clientWidth } = horizontalScroll;
+    onPositionChange({
+      page: index + 1,
+      pageOffset:
+        (scrollTop - top - PAGE_GAP * zoom) / (width * getRatio(index) * zoom),
+      left: scrollLeft / (scrollWidth - clientWidth || 1),
+    });
+  };
+
+  useEffect(reportPosition, [scrollTop, findRowAt]);
+
+  // Scrolls so that the top of the screen is at `pageOffset` of the page
+  // (see PdfViewPosition) or, without it, just above the page and its gap.
+  const scrollTo = useCallback(
+    (page: number, pageOffset?: number) => {
       // Jump targets can land on a page whose predecessors haven't had their
       // dimensions fetched yet (the user never scrolled through them). Await
       // dimensions for the whole prefix before computing the offset so the
@@ -143,22 +164,45 @@ export function PdfPageViewer({
 
       const pages: number[] = [];
       for (let i = 1; i <= page; i++) pages.push(i);
-      ensurePageDimensions(pages).then((dimensions) => {
+      return ensurePageDimensions(pages).then((dimensions) => {
         if (scrollJumpIdRef.current !== jumpId) return;
         if (!listRef.current) return;
-        let offset = 0;
-        for (let i = 0; i < page - 1; i++) {
-          const d = dimensions.get(i + 1);
+        const heightOf = (p: number) => {
+          const d = dimensions.get(p);
           const ratio = d ? d.h / d.w : FALLBACK_RATIO;
-          offset += width * ratio * zoom + PAGE_GAP * zoom;
+          return width * ratio * zoom;
+        };
+        let offset = 0;
+        for (let p = 1; p < page; p++) {
+          offset += heightOf(p) + PAGE_GAP * zoom;
         }
+        if (pageOffset !== undefined) {
+          offset += PAGE_GAP * zoom + pageOffset * heightOf(page);
+        }
+        offset = Math.max(0, offset);
         listRef.current.scrollToPosition(offset);
+        // Only the first time: the list then tells its scroll itself.
+        setScrollTop((prev) => prev ?? offset);
       });
     },
     [ensurePageDimensions, width, zoom],
   );
 
-  useImperativeHandle(ref, () => ({ scrollToPage }), [scrollToPage]);
+  useImperativeHandle(
+    ref,
+    () => ({ scrollToPage: (page) => void scrollTo(page) }),
+    [scrollTo],
+  );
+
+  useEffect(() => {
+    const { page, pageOffset, left } = initialPosition;
+    scrollTo(page, pageOffset).then(() => {
+      const horizontalScroll = horizontalScrollRef.current;
+      if (!horizontalScroll) return;
+      const { scrollWidth, clientWidth } = horizontalScroll;
+      horizontalScroll.scrollLeft = left * (scrollWidth - clientWidth);
+    });
+  }, []);
 
   const handleScroll = useCallback(
     ({
@@ -169,19 +213,36 @@ export function PdfPageViewer({
       clientHeight: number;
     }) => {
       listHeightRef.current = clientHeight;
-      setScrollTop(st);
+      setScrollTop((prev) => (prev === null ? null : st));
     },
     [],
   );
 
+  // Before the new viewer replaces this one: its canvases are still there.
+  useLayoutEffect(() => onLeave, []);
+
+  const handlePageDrawn = (page: number) => {
+    drawnPagesRef.current.add(page);
+    const { first, last } = visiblePagesRef.current;
+    for (let p = first; p <= last; p++) {
+      if (!drawnPagesRef.current.has(p)) return;
+    }
+    if (scrollTop !== null) onPagesDrawn();
+  };
+
   const handleRowsRendered = useCallback(
     ({
+      startIndex,
+      stopIndex,
       overscanStartIndex,
       overscanStopIndex,
     }: {
+      startIndex: number;
+      stopIndex: number;
       overscanStartIndex: number;
       overscanStopIndex: number;
     }) => {
+      visiblePagesRef.current = { first: startIndex + 1, last: stopIndex + 1 };
       for (let i = overscanStartIndex; i <= overscanStopIndex; i++) {
         requestPageDimension(i + 1);
       }
@@ -213,6 +274,8 @@ export function PdfPageViewer({
           width={width}
           scale={zoom}
           loading={pageSkeleton}
+          onRenderSuccess={() => handlePageDrawn(index + 1)}
+          onRenderError={() => handlePageDrawn(index + 1)}
         />
       </div>
     );
@@ -229,11 +292,13 @@ export function PdfPageViewer({
           const listWidth = Math.max(autoWidth, width * zoom);
           return (
             <div
+              ref={horizontalScrollRef}
               style={{
                 width: autoWidth,
                 height,
               }}
               className="pdf-preview__horizontal-scroll"
+              onScroll={reportPosition}
             >
               <List
                 ref={listRef}

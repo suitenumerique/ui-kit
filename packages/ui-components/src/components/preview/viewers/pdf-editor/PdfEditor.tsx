@@ -1,22 +1,24 @@
-// First import: adds the browser APIs pdf.js needs before it runs.
-import "../pdf-preview/pdfPolyfills";
+import { useImperativeHandle, type CSSProperties, type Ref } from "react";
 import { AnnotationEditorType } from "pdfjs-dist";
 import type { PDFViewer } from "pdfjs-dist/web/pdf_viewer.mjs";
 import "pdfjs-dist/web/pdf_viewer.css";
-import {
-  DEFAULT_PDF_WORKER_SRC,
-  DEFAULT_PDF_ASSETS_URL,
-} from "../pdf-preview/pdfConsts";
 import type { SavedSignature } from "../../types";
+import type {
+  PdfViewerHandle,
+  PdfViewerProps,
+} from "../pdf-preview/pdfViewerTypes";
 import { usePdfEditor } from "./usePdfEditor";
 import { PdfEditorToolbar } from "./PdfEditorToolbar";
 import { SignatureWindow } from "./SignatureWindow";
 
 /*
   PDF editor built on pdf.js: adds texts and signatures to a PDF, then
-  saves them into a new PDF.
-  - usePdfEditor.ts: the pdf.js side (viewer, loading, state, actions).
-  - PdfEditorToolbar.tsx: the tools and the "Done" button, over the pages.
+  saves them into a new PDF. It takes the place of PdfPageViewer in
+  PdfPreview: same props, same ref, and same PDF, the one loaded by the
+  <Document> around them.
+  - usePdfEditor.ts: the pdf.js side (viewer, state, actions).
+  - editorPosition.ts: where the user is in the document.
+  - PdfEditorToolbar.tsx: the tools, "Cancel" and "Done", over the pages.
   - annotationBoxes.ts: the size buttons under a text, the saved annotations.
   - SignatureMenu.tsx: the saved signatures, and "New signature".
   - SignatureWindow.tsx, signatureManager.ts: a new signature, from a photo.
@@ -24,10 +26,12 @@ import { SignatureWindow } from "./SignatureWindow";
   - PdfEditor.scss: the styles.
 */
 
-interface PdfEditorProps {
-  src: string;
-  pdfWorkerSrc?: string;
-  pdfAssetsUrl?: string;
+interface PdfEditorProps extends PdfViewerProps {
+  /**
+   * "Done" or "Cancel" is clicked. Receives the PDF with its annotations, or
+   * null when there is nothing to save.
+   */
+  onClose: (bytes: Uint8Array | null) => void;
   /** Signatures offered in the menu of the Signature tool. */
   savedSignatures?: SavedSignature[];
   /**
@@ -36,36 +40,30 @@ interface PdfEditorProps {
    */
   onHideSignature?: (id: string) => void;
   /**
-   * Receives the pdf.js viewer once its pages are in place, and null when
-   * it is destroyed. Saving the annotations rebuilds the viewer: it is
-   * called again. The view is set through these properties:
-   * - `currentScale`: zoom, as a number (1.5 = 150 %).
-   * - `currentScaleValue`: zoom, as "page-width", "page-fit", "auto", "1.5"…
-   * - `currentPageNumber`: page shown, from 1 (`pagesCount`, read only:
-   *   number of pages).
-   * - `pagesRotation`: rotation, in degrees, by steps of 90 only.
-   * - `container.scrollTop` / `scrollLeft`: scroll, in pixels.
+   * For the tests. Receives the pdf.js viewer once its pages are in place,
+   * and null when it is destroyed.
    */
   onViewerReady?: (viewer: PDFViewer | null) => void;
 }
 
 export function PdfEditor({
-  src,
-  pdfWorkerSrc = DEFAULT_PDF_WORKER_SRC,
-  pdfAssetsUrl = DEFAULT_PDF_ASSETS_URL,
   savedSignatures,
   onHideSignature,
-  onViewerReady,
-}: PdfEditorProps) {
-  const pdfEditor = usePdfEditor({
-    src,
-    pdfWorkerSrc,
-    pdfAssetsUrl,
-    onViewerReady,
-  });
+  onClick,
+  ref,
+  ...viewProps
+}: PdfEditorProps & { ref?: Ref<PdfViewerHandle> }) {
+  const pdfEditor = usePdfEditor(viewProps);
+  const { scrollToPage } = pdfEditor;
+
+  useImperativeHandle(ref, () => ({ scrollToPage }));
 
   return (
-    <div className="pdf-editor">
+    <div
+      className="pdf-preview__container pdf-editor"
+      /* The space between the pages follows the zoom (see PdfEditor.scss). */
+      style={{ "--pdf-editor-zoom": viewProps.zoom } as CSSProperties}
+    >
       <PdfEditorToolbar
         pdfEditor={pdfEditor}
         savedSignatures={savedSignatures}
@@ -73,7 +71,11 @@ export function PdfEditor({
       />
 
       {/* The container pdf.js scrolls, under the toolbar. */}
-      <div ref={pdfEditor.containerRef} className="pdf-editor__viewer">
+      <div
+        ref={pdfEditor.containerRef}
+        className="pdf-editor__viewer"
+        onClick={onClick}
+      >
         <div className="pdfViewer" />
       </div>
 

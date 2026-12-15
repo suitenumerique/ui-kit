@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useDocumentContext } from "react-pdf";
 import {
-  getDocument,
-  GlobalWorkerOptions,
   AnnotationEditorType,
   AnnotationEditorParamsType,
   type AnnotationEditorUIManager,
-  PDFDocumentProxy,
+  type PDFDocumentProxy,
 } from "pdfjs-dist";
 import {
   PDFViewer,
@@ -14,74 +13,71 @@ import {
 } from "pdfjs-dist/web/pdf_viewer.mjs";
 import type { SignatureEditor } from "pdfjs-dist/types/src/display/editor/signature";
 import type { SavedSignature } from "../../types";
+import type { PdfViewerProps } from "../pdf-preview/pdfViewerTypes";
+import { usePdfPageWidth } from "../pdf-preview/usePdfPageWidth";
 import { watchAnnotationBoxes } from "./annotationBoxes";
+import {
+  arePagesDrawn,
+  findMiddlePage,
+  goToPosition,
+  readPosition,
+  scrollToPage,
+} from "./editorPosition";
 import { createSignatureManager } from "./signatureManager";
 import { readSignature } from "./signatureData";
 
 /*
-  The pdf.js side of the PDF editor: creates the viewer, loads the PDF,
-  copies what pdf.js tells into React state, and gives the actions of the
-  toolbar. PdfEditor.tsx only lays out the result.
+  The pdf.js side of the PDF editor: creates the viewer, gives it the PDF
+  and the view asked for by the preview (zoom, place), copies what pdf.js
+  tells into React state, and gives the actions of the toolbar.
+  PdfEditor.tsx only lays out the result.
 */
 
 /* Values of AnnotationEditorType: NONE (0), FREETEXT (3), SIGNATURE (101)… */
 export type EditorMode =
   (typeof AnnotationEditorType)[keyof typeof AnnotationEditorType];
 
-interface UsePdfEditorOptions {
-  src: string;
-  pdfWorkerSrc: string;
-  pdfAssetsUrl: string;
+interface UsePdfEditorOptions extends Omit<PdfViewerProps, "onClick"> {
+  onClose: (bytes: Uint8Array | null) => void;
   onViewerReady?: (viewer: PDFViewer | null) => void;
 }
 
 /**
- * Starts loading a PDF: from its URL, or from its bytes (a saved PDF).
- * `pdfAssetsUrl`: base URL of the fonts, cmaps… pdf.js may need.
+ * Takes the annotations not saved out of the PDF's memory. The PDF is also
+ * the preview's, and outlives the editor: left there, they would be written
+ * by the next save without being shown.
  */
-const loadPdf = (source: string | Uint8Array, pdfAssetsUrl: string) =>
-  getDocument({
-    /*
-      pdf.js ignores `url` as soon as `data` is set (even empty). It
-      transfers `data` to the worker: it gets a copy, so the saved bytes
-      stay usable if the PDF is loaded again.
-    */
-    ...(typeof source === "string"
-      ? { url: source }
-      : { data: source.slice() }),
-    cMapUrl: `${pdfAssetsUrl}cmaps/`,
-    cMapPacked: true,
-    iccUrl: `${pdfAssetsUrl}iccs/`,
-    standardFontDataUrl: `${pdfAssetsUrl}standard_fonts/`,
-    wasmUrl: `${pdfAssetsUrl}wasm/`,
-    enableXfa: true,
-  });
+const dropUnsavedAnnotations = ({ annotationStorage }: PDFDocumentProxy) => {
+  for (const [key] of [...annotationStorage])
+    if (key.startsWith("pdfjs_internal_editor_")) annotationStorage.remove(key);
+  annotationStorage.resetModifiedIds();
+};
 
-export function usePdfEditor({
-  src,
-  pdfWorkerSrc,
-  pdfAssetsUrl,
-  onViewerReady,
-}: UsePdfEditorOptions) {
+export function usePdfEditor(options: UsePdfEditorOptions) {
+  const { zoom, onClose } = options;
+  /*
+    The PDF loaded by the <Document> of the preview: the editor downloads
+    nothing, and uses the same worker and the same assets as the viewer.
+    The links to another page of the PDF go through it too.
+  */
+  const documentContext = useDocumentContext();
+  const pdf = documentContext?.pdf || null;
+  const linkService = documentContext?.linkService;
+  const pageWidth = usePdfPageWidth();
+
   /* The element pdf.js draws the pages in. */
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<PDFViewer | null>(null);
   const eventBusRef = useRef<EventBus | null>(null);
-  /*
-    The loaded PDF. The viewer keeps it and asks it to draw each page again
-    (scroll, zoom, rotation). Saving the annotations also goes through it.
-  */
-  const pdfDocumentRef = useRef<PDFDocumentProxy | null>(null);
-  /* Latest onViewerReady, read by the effect without restarting it. */
-  const onViewerReadyRef = useRef(onViewerReady);
-  onViewerReadyRef.current = onViewerReady;
 
-  /* The saved PDF, shown in place of `src` until another `src` comes. */
-  const [savedPdf, setSavedPdf] = useState<{
-    src: string;
-    data: Uint8Array;
-  } | null>(null);
-  const savedPdfData = savedPdf?.src === src ? savedPdf.data : null;
+  /* Where the user is in the document. */
+  const positionRef = useRef(options.initialPosition);
+  /* pdf.js scrolls by itself when the scale changes: not the user. */
+  const isSettingViewRef = useRef(false);
+
+  /* Latest values, read by the effects without restarting them. */
+  const latestRef = useRef({ ...options, pageWidth });
+  latestRef.current = { ...options, pageWidth };
 
   /* The tool buttons stay disabled until pdf.js can edit the PDF. */
   const [editorReady, setEditorReady] = useState(false);
@@ -93,10 +89,20 @@ export function usePdfEditor({
   const [signatureEditor, setSignatureEditor] =
     useState<SignatureEditor | null>(null);
 
+  /* Gives the pages the size they have in PdfPageViewer, at the same place. */
+  const setView = (viewer: PDFViewer) => {
+    const { zoom, pageWidth } = latestRef.current;
+    const { width, scale } = viewer.getPageView(0);
+    isSettingViewRef.current = true;
+    viewer.currentScale = (pageWidth * zoom) / (width / scale);
+    goToPosition(viewer, positionRef.current);
+    isSettingViewRef.current = false;
+    viewer.update();
+  };
+
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
-    GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
+    if (!container || !pdf) return;
 
     // 1. The viewer, which draws the pages in the container.
     const abortController = new AbortController();
@@ -111,6 +117,7 @@ export function usePdfEditor({
       container,
       eventBus,
       l10n,
+      linkService,
       annotationEditorMode: AnnotationEditorType.NONE,
       // @ts-expect-error pdf.js reads abortSignal, but PDFViewerOptions omits it
       abortSignal: abortController.signal,
@@ -127,12 +134,22 @@ export function usePdfEditor({
     viewerRef.current = viewer;
     eventBusRef.current = eventBus;
 
-    // 2. What pdf.js tells, copied into React state.
-    eventBus.on("pagesinit", () => {
-      viewer.currentScaleValue = "page-width";
-      /* Setting the scale scrolls to page 1, which puts it under the toolbar. */
-      container.scrollTop = 0;
-      onViewerReadyRef.current?.(viewer);
+    // 2. What pdf.js tells, copied into React state or told to the preview.
+    eventBus.on(
+      "updateviewarea",
+      ({ location }: { location: { pageNumber: number } }) => {
+        if (isSettingViewRef.current) return;
+        const position = readPosition(viewer, location.pageNumber);
+        positionRef.current = position;
+        latestRef.current.onPositionChange(position);
+        latestRef.current.onCurrentPageChange(
+          findMiddlePage(viewer, location.pageNumber),
+        );
+      },
+    );
+    eventBus.on("pagerendered", () => {
+      if (arePagesDrawn(viewer, positionRef.current.page))
+        latestRef.current.onPagesDrawn();
     });
     /* Created in setDocument(): pdf.js can now edit the PDF. */
     eventBus.on(
@@ -147,33 +164,55 @@ export function usePdfEditor({
       setEditorMode(event.mode),
     );
 
-    // 3. The PDF: the saved one if any, the original otherwise.
-    const loadingTask = loadPdf(savedPdfData ?? src, pdfAssetsUrl);
+    // 3. The PDF, shown at the zoom and place of the preview.
     let cancelled = false;
-    loadingTask.promise
-      .then((pdfDocument) => {
-        if (cancelled) return;
-        pdfDocumentRef.current = pdfDocument;
-        viewer.setDocument(pdfDocument);
-      })
-      .catch((error) => {
-        if (!cancelled) console.error("PDF loading error:", error);
+    const showPdf = async () => {
+      /*
+        pdf.js gives all the pages the size of the first one, then corrects
+        them one by one: the pages above our place need theirs from the start.
+      */
+      const pagesAbove = await Promise.all(
+        Array.from({ length: positionRef.current.page - 1 }, (_, i) =>
+          pdf.getPage(i + 2),
+        ),
+      );
+      if (cancelled) return;
+      /* The pages are laid out, and not drawn yet. */
+      eventBus.on("pagesinit", () => {
+        pagesAbove.forEach((page, i) =>
+          viewer.getPageView(i + 1).setPdfPage(page),
+        );
+        setView(viewer);
+        latestRef.current.onViewerReady?.(viewer);
       });
+      viewer.setDocument(pdf);
+    };
+    showPdf().catch((error) => {
+      if (!cancelled) console.error("PDF loading error:", error);
+    });
 
     return () => {
       cancelled = true;
-      onViewerReadyRef.current?.(null);
+      latestRef.current.onViewerReady?.(null);
       viewerRef.current = null;
       eventBusRef.current = null;
-      pdfDocumentRef.current = null;
       setEditorReady(false);
       // @ts-expect-error pdf.js accepts null to reset the viewer
       viewer.setDocument(null); // reset the view, destroy the editing tools
+      dropUnsavedAnnotations(pdf);
       abortController.abort(); // stop watching resizes and scrolls
-      loadingTask.destroy(); // abort the download, stop the worker
       l10n.destroy(); // stop writing texts in the container
     };
-  }, [src, pdfWorkerSrc, pdfAssetsUrl, savedPdfData]);
+  }, [pdf, linkService]);
+
+  /* Before the new viewer replaces this one: its canvases are still there. */
+  useLayoutEffect(() => () => latestRef.current.onLeave(), []);
+
+  /* Zoom buttons, or window resized (a phone being turned, for instance). */
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (viewer?.pagesCount) setView(viewer);
+  }, [zoom, pageWidth]);
 
   /* Asks pdf.js for a signature's box, on the page in view. */
   const createBox = (value?: object) =>
@@ -208,14 +247,21 @@ export function usePdfEditor({
       .then((signatureData) => createBox({ signatureData }))
       .catch((error) => console.error("Signature loading error:", error));
 
-  /** Writes the annotations into a new PDF, then shows it in their place. */
+  /** Writes the annotations into a new PDF, given to the preview. */
   const saveAnnotatedPdf = async () => {
-    const bytes = await pdfDocumentRef.current?.saveDocument();
-    if (bytes) setSavedPdf({ src, data: bytes });
+    if (!pdf) return;
+    const isUnchanged = pdf.annotationStorage.size === 0;
+    onClose(isUnchanged ? null : await pdf.saveDocument());
   };
+
+  /** Leaves the editor, which drops the annotations (see the effect above). */
+  const cancel = () => onClose(null);
 
   return {
     containerRef,
+    scrollToPage: (page: number) => {
+      if (viewerRef.current) scrollToPage(viewerRef.current, page);
+    },
     editorReady,
     editorMode,
     signatureEditor,
@@ -224,6 +270,7 @@ export function usePdfEditor({
     closeSignatureWindow,
     addSavedSignature,
     saveAnnotatedPdf,
+    cancel,
   };
 }
 

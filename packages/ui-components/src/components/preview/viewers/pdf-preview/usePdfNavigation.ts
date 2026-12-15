@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PDFDocumentProxy } from "pdfjs-dist";
 
 interface UsePdfNavigationParams {
   numPages: number;
@@ -21,14 +20,6 @@ export const usePdfNavigation = ({
       scrollToPage(clamped);
     },
     [numPages, scrollToPage],
-  );
-
-  const onDocumentLoadSuccess = useCallback(
-    ({ numPages: nextNumPages }: PDFDocumentProxy) => {
-      setPageInputValue("1");
-      return nextNumPages;
-    },
-    [],
   );
 
   const handlePageInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -73,7 +64,6 @@ export const usePdfNavigation = ({
 
   return {
     goToPage,
-    onDocumentLoadSuccess,
     pageInputValue,
     setPageInputValue,
     handlePageInputChange,

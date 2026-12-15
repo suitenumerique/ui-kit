@@ -29,7 +29,9 @@ interface PdfThumbnailSidebarProps {
 // When closed the component is not mounted, which is better for performance
 // as this component is quite heavy and is not needed when closed.
 export function PdfThumbnailSidebar(props: PdfThumbnailSidebarProps) {
-  const [unmount, setUnmount] = useState(true);
+  // Already open when the document is reloaded (annotations saved): the
+  // sidebar then comes back at once, without sliding in again.
+  const [unmount, setUnmount] = useState(!props.isOpen);
   const [isOpenProxy, setIsOpenProxy] = useState(props.isOpen);
 
   useEffect(() => {
@@ -103,9 +105,12 @@ export function PdfThumbnailSidebarContent({
   );
 
   // Invalidate react-virtualized's row-height cache when dimensions update.
+  // Only once initialScrollIndex is cleared: when it is cleared during the
+  // computation, react-virtualized scrolls to the last row.
+  const isPlaced = initialScrollIndex === undefined;
   useEffect(() => {
-    listRef.current?.recomputeRowHeights();
-  }, [pageDimensions, numPages]);
+    if (isPlaced) listRef.current?.recomputeRowHeights();
+  }, [pageDimensions, numPages, isPlaced]);
 
   const handleRowsRendered = useCallback(
     ({

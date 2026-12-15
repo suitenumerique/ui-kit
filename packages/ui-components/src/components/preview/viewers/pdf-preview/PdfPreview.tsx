@@ -1,28 +1,68 @@
 import "./pdfPolyfills";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Document, pdfjs } from "react-pdf";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFViewer } from "pdfjs-dist/web/pdf_viewer.mjs";
 
 import { Error as ErrorIcon } from ":/icons";
 import { useCustomTranslations } from ":/hooks/useCustomTranslations";
 
+import type { SavedSignature } from "../../types";
 import { usePdfNavigation } from "./usePdfNavigation";
 import { PdfThumbnailSidebar } from "./PdfThumbnailSidebar";
 import { PdfControls } from "./PdfControls";
 import { PdfPageViewer } from "./PdfPageViewer";
-import type { PdfPageViewerHandle } from "./PdfPageViewer";
+import {
+  START_POSITION,
+  type PdfViewerHandle,
+  type PdfViewerProps,
+  type PdfViewPosition,
+} from "./pdfViewerTypes";
 import { useRedirectDisclaimer } from "./useRedirectDisclaimer";
 import { OutdatedBrowserPreview } from "./OutdatedBrowserPreview";
 import { getPdfOptions } from "./pdfOptions";
+import { createPreviousPages } from "./previousPages";
 import { usePdfPageDimensions } from "./usePdfPageDimensions";
-import { DEFAULT_PDF_ASSETS_URL, DEFAULT_PDF_WORKER_SRC } from "./pdfConsts";
+import { lazyPdf } from "./lazyPdf";
+import {
+  DEFAULT_PDF_ASSETS_URL,
+  DEFAULT_PDF_WORKER_SRC,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  ZOOM_STEP,
+} from "./pdfConsts";
+
+// Only loaded to edit: most PDFs are only read.
+const PdfEditor = lazyPdf(() =>
+  import("../pdf-editor/PdfEditor").then((mod) => mod.PdfEditor),
+);
 
 interface PdfPreviewProps {
   src: string;
   onThumbailSidebarOpen?: (isOpen: boolean) => void;
   pdfWorkerSrc?: string;
   pdfAssetsUrl?: string;
+  /** Shows the pages in the PDF editor. The rest of the preview stays. */
+  editionMode?: boolean;
+  /**
+   * "Done" or "Cancel" was clicked in the PDF editor: `editionMode` goes back
+   * to false.
+   */
+  onEditionEnd?: () => void;
+  /** Signatures offered by the PDF editor. */
+  savedSignatures?: SavedSignature[];
+  /** The consuming app takes the signature off `savedSignatures`. */
+  onHideSignature?: (id: string) => void;
+  /** For the tests: the pdf.js viewer of the PDF editor (see PdfEditor). */
+  onEditorViewerReady?: (viewer: PDFViewer | null) => void;
 }
 
 export function PdfPreview({
@@ -30,6 +70,11 @@ export function PdfPreview({
   onThumbailSidebarOpen,
   pdfWorkerSrc = DEFAULT_PDF_WORKER_SRC,
   pdfAssetsUrl = DEFAULT_PDF_ASSETS_URL,
+  editionMode = false,
+  onEditionEnd,
+  savedSignatures,
+  onHideSignature,
+  onEditorViewerReady,
 }: PdfPreviewProps) {
   // Set the worker source once per render — pdfjs reads this when loading
   // the next document. Last-write-wins if multiple consumers configure it.
@@ -46,18 +91,47 @@ export function PdfPreview({
   >(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const viewerRef = useRef<PdfPageViewerHandle>(null);
+  const viewerRef = useRef<PdfViewerHandle>(null);
   const { handlePdfClick } = useRedirectDisclaimer();
+
+  // Where the user is, for the next viewer to start there. A ref, as it
+  // changes at each scroll and shows nothing. Another document starts over.
+  const positionRef = useRef({ src, position: START_POSITION });
+  if (positionRef.current.src !== src) {
+    positionRef.current = { src, position: START_POSITION };
+  }
+  const handlePositionChange = useCallback((position: PdfViewPosition) => {
+    positionRef.current.position = position;
+  }, []);
+
+  // Only when the mode changes: another document has other pages.
+  const [previousPages] = useState(createPreviousPages);
+  const modeRef = useRef(editionMode);
+  modeRef.current = editionMode;
+  // Holds the pages and the thumbnails, which are all blank for a moment when
+  // the annotations are saved.
+  const documentRef = useRef<HTMLDivElement>(null);
+  const isSavingRef = useRef(false);
+  const handleLeave = () => {
+    if (modeRef.current !== editionMode && documentRef.current)
+      previousPages.keep(documentRef.current, isSavingRef.current);
+    isSavingRef.current = false;
+  };
+
+  // The PDF with its annotations, shown in place of `src` once they are saved.
+  const [savedPdf, setSavedPdf] = useState<{ src: string; file: File } | null>(
+    null,
+  );
 
   const [zoom, setZoom] = useState(1);
   const { pageDimensions, requestPageDimension, ensurePageDimensions, setPdf } =
     usePdfPageDimensions();
 
   const zoomIn = useCallback(() => {
-    setZoom((prev) => Math.min(3, prev + 0.25));
+    setZoom((prev) => Math.min(ZOOM_MAX, prev + ZOOM_STEP));
   }, []);
   const zoomOut = useCallback(() => {
-    setZoom((prev) => Math.max(0.5, prev - 0.25));
+    setZoom((prev) => Math.max(ZOOM_MIN, prev - ZOOM_STEP));
   }, []);
   const zoomReset = useCallback(() => {
     setZoom(1);
@@ -75,7 +149,6 @@ export function PdfPreview({
 
   const {
     goToPage,
-    onDocumentLoadSuccess: onNavLoadSuccess,
     pageInputValue,
     setPageInputValue,
     handlePageInputChange,
@@ -109,12 +182,22 @@ export function PdfPreview({
 
   const onDocumentLoadSuccess = useCallback(
     (pdf: PDFDocumentProxy) => {
-      const nextNumPages = onNavLoadSuccess(pdf);
-      setNumPages(nextNumPages);
+      setNumPages(pdf.numPages);
       setPdf(pdf);
     },
-    [onNavLoadSuccess, setPdf],
+    [setPdf],
   );
+
+  // <Document> loads the new PDF: both viewers and the thumbnails show it.
+  const handleEditorClose = (bytes: Uint8Array | null) => {
+    if (bytes) {
+      isSavingRef.current = true;
+      const name = file?.name ?? "document.pdf";
+      const type = "application/pdf";
+      setSavedPdf({ src, file: new File([bytes as BlobPart], name, { type }) });
+    }
+    onEditionEnd?.();
+  };
 
   const handleDocumentError = useCallback((error: Error) => {
     const pdfErrors = [
@@ -155,12 +238,23 @@ export function PdfPreview({
     </div>
   );
 
+  const viewerProps: PdfViewerProps = {
+    zoom,
+    initialPosition: positionRef.current.position,
+    onPositionChange: handlePositionChange,
+    onCurrentPageChange: setCurrentPage,
+    onPagesDrawn: previousPages.clear,
+    onLeave: handleLeave,
+    onClick: handlePdfClick,
+  };
+
   return (
     <div className="pdf-preview">
       <div className="pdf-preview__body" data-preview-backdrop="true">
         {file ? (
           <Document
-            file={file}
+            inputRef={documentRef}
+            file={savedPdf?.src === src ? savedPdf.file : file}
             onLoadSuccess={onDocumentLoadSuccess}
             onItemClick={onItemClick}
             options={pdfOptions}
@@ -175,20 +269,42 @@ export function PdfPreview({
               pageDimensions={pageDimensions}
               requestPageDimension={requestPageDimension}
             />
-            <PdfPageViewer
-              ref={viewerRef}
-              numPages={numPages}
-              zoom={zoom}
-              onCurrentPageChange={setCurrentPage}
-              onClick={handlePdfClick}
-              pageDimensions={pageDimensions}
-              requestPageDimension={requestPageDimension}
-              ensurePageDimensions={ensurePageDimensions}
-            />
+            {/*
+              Around both viewers, not only the editor: during the transition
+              of FilePreview, the pages then stay on screen while the code of
+              the editor loads.
+            */}
+            <Suspense fallback={loadingSkeleton}>
+              {editionMode ? (
+                <PdfEditor
+                  ref={viewerRef}
+                  {...viewerProps}
+                  onClose={handleEditorClose}
+                  savedSignatures={savedSignatures}
+                  onHideSignature={onHideSignature}
+                  onViewerReady={onEditorViewerReady}
+                />
+              ) : (
+                <PdfPageViewer
+                  ref={viewerRef}
+                  {...viewerProps}
+                  numPages={numPages}
+                  pageDimensions={pageDimensions}
+                  requestPageDimension={requestPageDimension}
+                  ensurePageDimensions={ensurePageDimensions}
+                />
+              )}
+            </Suspense>
           </Document>
         ) : (
           loadingSkeleton
         )}
+        <div
+          ref={previousPages.layerRef}
+          className="pdf-preview__previous-pages"
+          aria-hidden
+          inert
+        />
       </div>
       <PdfControls
         numPages={numPages}
