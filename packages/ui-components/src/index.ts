@@ -498,6 +498,7 @@ export {
 export type {
   FilePreviewType,
   PreviewControlsProps,
+  SavedSignature,
   VolumeBarProps,
 } from "./components/preview";
 

@@ -1,9 +1,10 @@
 import type { SignatureEditor } from "pdfjs-dist/types/src/display/editor/signature";
 
 /*
-  pdf.js needs a "signature manager" to add signatures, but ships none
-  (Firefox's only works in Firefox). This one opens our window
-  (SignatureWindow.tsx).
+  pdf.js needs a "signature manager" to add signatures, but pdfjs-dist
+  ships none: Mozilla's is part of its own viewer (web/signature_manager.js
+  in the pdf.js repository) and needs that viewer's HTML. This one opens
+  our window (SignatureWindow.tsx).
 */
 
 /**
@@ -29,7 +30,7 @@ export function createSignatureManager(
       button.hidden = true;
       return button;
     },
-    /* Firefox loads saved signatures here: we keep none. */
+    /* Firefox fills its menu here: ours is SignatureMenu.tsx. */
     loadSignatures() {},
     /* Nothing to clean up. */
     destroy() {},

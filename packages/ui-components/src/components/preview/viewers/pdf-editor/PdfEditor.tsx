@@ -7,6 +7,7 @@ import {
   DEFAULT_PDF_WORKER_SRC,
   DEFAULT_PDF_ASSETS_URL,
 } from "../pdf-preview/pdfConsts";
+import type { SavedSignature } from "../../types";
 import { usePdfEditor } from "./usePdfEditor";
 import { PdfEditorToolbar } from "./PdfEditorToolbar";
 import { SignatureWindow } from "./SignatureWindow";
@@ -16,7 +17,9 @@ import { SignatureWindow } from "./SignatureWindow";
   saves them into a new PDF.
   - usePdfEditor.ts: the pdf.js side (viewer, loading, state, actions).
   - PdfEditorToolbar.tsx: the tools and their options.
-  - SignatureWindow.tsx, signatureManager.ts: the signature tool.
+  - SignatureMenu.tsx: the saved signatures, and "New signature".
+  - SignatureWindow.tsx, signatureManager.ts: a new signature, from a photo.
+  - signatureData.ts: turns a saved signature into what pdf.js places.
   - PdfEditor.scss: the styles.
 */
 
@@ -24,6 +27,13 @@ interface PdfEditorProps {
   src: string;
   pdfWorkerSrc?: string;
   pdfAssetsUrl?: string;
+  /** Signatures offered in the menu of the Signature tool. */
+  savedSignatures?: SavedSignature[];
+  /**
+   * Called by the trash button of a signature. The app takes it off
+   * `savedSignatures`: the editor deletes nothing itself.
+   */
+  onHideSignature?: (id: string) => void;
   /**
    * Receives the pdf.js viewer once its pages are in place, and null when
    * it is destroyed. Saving the annotations rebuilds the viewer: it is
@@ -42,6 +52,8 @@ export function PdfEditor({
   src,
   pdfWorkerSrc = DEFAULT_PDF_WORKER_SRC,
   pdfAssetsUrl = DEFAULT_PDF_ASSETS_URL,
+  savedSignatures,
+  onHideSignature,
   onViewerReady,
 }: PdfEditorProps) {
   const pdfEditor = usePdfEditor({
@@ -61,7 +73,11 @@ export function PdfEditor({
         flexDirection: "column",
       }}
     >
-      <PdfEditorToolbar pdfEditor={pdfEditor} />
+      <PdfEditorToolbar
+        pdfEditor={pdfEditor}
+        savedSignatures={savedSignatures}
+        onHideSignature={onHideSignature}
+      />
 
       {/*
         pdf.js requires an absolutely positioned container: this relative
@@ -78,8 +94,7 @@ export function PdfEditor({
 
       {/*
         Opens when pdf.js asks for a signature (see usePdfEditor.ts).
-        Rendered with the Signature tool only: its Modal needs the kit's
-        provider, which PdfEditor does not need otherwise.
+        Rendered with the Signature tool only, so it starts empty each time.
       */}
       {pdfEditor.editorMode === AnnotationEditorType.SIGNATURE && (
         <SignatureWindow

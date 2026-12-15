@@ -1,6 +1,14 @@
-import type { FilePreviewType } from "../types";
+import type { FilePreviewType, SavedSignature } from "../types";
 
 const ROOT = `${import.meta.env.BASE_URL}storybook/preview-files`;
+const SIGNATURES_ROOT = `${import.meta.env.BASE_URL}storybook/signatures`;
+
+/** Stand-ins for the user's signatures, which the consuming app provides. */
+export const exampleSignatures: SavedSignature[] = [1, 2, 3].map((n) => ({
+  id: `signature-${n}`,
+  label: `Signature ${n}`,
+  src: `${SIGNATURES_ROOT}/signature-${n}.svg`,
+}));
 
 const file = (
   id: string,

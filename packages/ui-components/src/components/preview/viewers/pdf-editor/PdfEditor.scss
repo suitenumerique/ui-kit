@@ -1,10 +1,11 @@
 /*
-  Styles of the PDF editor, in two parts:
+  Styles of the PDF editor, in three parts:
   1. The annotations being edited: the boxes pdf.js puts on the pages
      while the Text or Signature tool is on. Not the saved annotations,
      which pdf.js draws from the PDF file.
   2. The signature window (SignatureWindow.tsx), where the photo is
      uploaded: no annotation there.
+  3. The menu of the Signature tool (SignatureMenu.tsx).
 */
 
 /* ---------- 1. Annotations being edited ---------- */
@@ -154,5 +155,61 @@
     width: 100%;
     height: 72px;
     fill: var(--c--contextuals--content--semantic--neutral--primary);
+  }
+}
+
+/* ---------- 3. Signature menu ---------- */
+
+/* The frame and "New signature" come from DropdownMenu's classes. */
+.pdf-editor-signature-menu {
+  --signature-height: 72px;
+
+  width: 264px;
+
+  /* Scrolls past three and a half signatures: the cut one shows there are more. */
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: calc(3.5 * var(--signature-height));
+    border-bottom: 1px solid var(--c--contextuals--border--surface--primary);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    height: var(--signature-height);
+    padding-right: var(--c--globals--spacings--xs);
+
+    &:hover,
+    &:focus-within {
+      background: var(
+        --c--contextuals--background--semantic--contextual--primary
+      );
+    }
+  }
+
+  &__signature {
+    flex: 1;
+    height: 100%;
+    padding: var(--c--globals--spacings--xs) var(--c--globals--spacings--base);
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  &__ink {
+    display: block;
+    width: 160px;
+    height: 100%;
+    mask: left / contain no-repeat;
+    background: var(--c--contextuals--content--semantic--neutral--primary);
+  }
+
+  /* Shown on the row in use only, or always on touch screens (no hover). */
+  @media (hover: hover) {
+    &__row:not(:hover, :focus-within) &__hide {
+      opacity: 0;
+    }
   }
 }

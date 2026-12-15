@@ -6,6 +6,11 @@ import { FileUploader, UploadFile } from ":/components/form/file-uploader";
 import { Spinner } from ":/components/loader/Spinner";
 import { IconSize } from ":/components/icon";
 import { ArrowUpRight } from ":/icons";
+import {
+  NOT_SAVED,
+  SIGNATURE_DESCRIPTION,
+  SIGNATURE_HEIGHT,
+} from "./signatureData";
 import exampleImage from "./assets/signature-example.svg";
 
 /*
@@ -20,9 +25,6 @@ import exampleImage from "./assets/signature-example.svg";
 
 /* null: pdf.js found no ink in the image. */
 type Drawing = ReturnType<SignatureEditor["getFromImage"]>;
-
-const HEIGHT_IN_PDF = 40; // PDF points (≈ 1.4 cm), as in Firefox
-const NOT_SAVED = null; // id of a saved signature: we keep none
 
 /* 
   Refuses drops outside the FileUploader, and hides all drops from
@@ -87,17 +89,21 @@ export function SignatureWindow({ editor, onClose }: SignatureWindowProps) {
   };
 
   const validate = () => {
-    // The description becomes the PDF's alternative text (screen readers).
     editor?.addSignature(
       drawing,
-      HEIGHT_IN_PDF,
-      "Signé par Prénom Nom",
+      SIGNATURE_HEIGHT,
+      SIGNATURE_DESCRIPTION,
       NOT_SAVED,
     );
     close();
   };
 
-  /* Fails if the browser cannot read the file, or pdf.js finds no ink. */
+  /*
+    Fails if the browser cannot read the file, or pdf.js finds no ink.
+    Formats: PNG, JPEG, WebP, GIF, BMP or AVIF. Not SVG, which
+    createImageBitmap() refuses as a file (a saved signature can be one:
+    see signatureData.ts), nor HEIC, the default of iPhone photos.
+  */
   const readImage = async (file: UploadFile) => {
     if (!editor) return;
     readingId.current = file.id;

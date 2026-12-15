@@ -27,7 +27,7 @@ import {
 import { DropdownMenu } from ":/components/dropdown-menu";
 import { useCustomTranslations } from ":/hooks/useCustomTranslations";
 
-import { FilePreviewType } from "./types";
+import { FilePreviewType, SavedSignature } from "./types";
 import {
   getMimeCategory,
   MimeCategory,
@@ -111,6 +111,10 @@ interface FilePreviewProps {
   hideCloseButton?: boolean;
   pdfWorkerSrc?: string;
   pdfAssetsUrl?: string;
+  /** Signatures offered by the PDF editor. */
+  savedSignatures?: SavedSignature[];
+  /** The consuming app takes the signature off `savedSignatures`. */
+  onHideSignature?: (id: string) => void;
   onOpenInEditor?: (file: FilePreviewType) => void;
   /** The consuming app handles the access request and its feedback. */
   onRequestAccess?: (file: FilePreviewType) => void;
@@ -132,6 +136,8 @@ export const FilePreview = ({
   hideCloseButton,
   pdfWorkerSrc,
   pdfAssetsUrl,
+  savedSignatures,
+  onHideSignature,
   onOpenInEditor,
   onRequestAccess,
 }: FilePreviewProps) => {
@@ -275,6 +281,8 @@ export const FilePreview = ({
                 src={currentFile.url_preview}
                 pdfWorkerSrc={pdfWorkerSrc} 
                 pdfAssetsUrl={pdfAssetsUrl}
+                savedSignatures={savedSignatures}
+                onHideSignature={onHideSignature}
               />
                 :
               <PreviewPdf

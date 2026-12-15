@@ -12,7 +12,9 @@ import {
   GenericL10n,
 } from "pdfjs-dist/web/pdf_viewer.mjs";
 import type { SignatureEditor } from "pdfjs-dist/types/src/display/editor/signature";
+import type { SavedSignature } from "../../types";
 import { createSignatureManager } from "./signatureManager";
+import { readSignature } from "./signatureData";
 
 /*
   The pdf.js side of the PDF editor: creates the viewer, loads the PDF,
@@ -187,7 +189,7 @@ export function usePdfEditor({
   }, [src, pdfWorkerSrc, pdfAssetsUrl, savedPdfData]);
 
   /* Sends a parameter to pdf.js: create a box, or set a text's size or colour. */
-  const sendParam = (type: number, value?: number | string) =>
+  const sendParam = (type: number, value?: number | string | object) =>
     eventBusRef.current?.dispatch("switchannotationeditorparams", {
       source: viewerRef.current,
       type,
@@ -223,6 +225,17 @@ export function usePdfEditor({
 
   const closeSignatureWindow = () => setSignatureEditor(null);
 
+  /**
+   * Places a saved signature on the page in view. Given its drawing, pdf.js
+   * fills the box itself: the signature window does not open.
+   */
+  const addSavedSignature = ({ src }: SavedSignature) =>
+    readSignature(src)
+      .then((signatureData) =>
+        sendParam(AnnotationEditorParamsType.CREATE, { signatureData }),
+      )
+      .catch((error) => console.error("Signature loading error:", error));
+
   /** Writes the annotations into a new PDF, then shows it in their place. */
   const saveAnnotatedPdf = async () => {
     const bytes = await pdfDocumentRef.current?.saveDocument();
@@ -240,6 +253,7 @@ export function usePdfEditor({
     setTextColour,
     openSignatureWindow,
     closeSignatureWindow,
+    addSavedSignature,
     saveAnnotatedPdf,
   };
 }

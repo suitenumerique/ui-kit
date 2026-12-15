@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FilePreview } from "../FilePreview";
 import type { FilePreviewType } from "../types";
 import type { MenuItemAction } from "../../menu";
+import { exampleSignatures } from "./fixtures";
 
 // Storybook re-mounts on HMR; reusing one client keeps the PDF cache warm.
 const queryClient = new QueryClient();
@@ -27,6 +28,8 @@ export const FilePreviewExample = ({
   const [openedFileId, setOpenedFileId] = useState<string | undefined>(
     initialFileId ?? files[0]?.id,
   );
+  /* Hidden signatures come back when the page is reloaded. */
+  const [savedSignatures, setSavedSignatures] = useState(exampleSignatures);
 
   useEffect(() => {
     setOpenedFileId(initialFileId ?? files[0]?.id);
@@ -50,6 +53,10 @@ export const FilePreviewExample = ({
           hideCloseButton={hideCloseButton}
           pdfWorkerSrc={`${import.meta.env.BASE_URL}pdf.worker.mjs`}
           pdfAssetsUrl={import.meta.env.BASE_URL}
+          savedSignatures={savedSignatures}
+          onHideSignature={(id) =>
+            setSavedSignatures((list) => list.filter((s) => s.id !== id))
+          }
           onClose={() => setOpenedFileId(undefined)}
           onChangeFile={(file) => setOpenedFileId(file?.id)}
           handleDownloadFile={(file) =>
