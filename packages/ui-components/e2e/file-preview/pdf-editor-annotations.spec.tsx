@@ -1,10 +1,22 @@
 import { test, expect } from "@playwright/experimental-ct-react";
 import type { Locator, Page } from "@playwright/test";
 import { TestPdfEditor } from "../helpers/mount-pdf-editor";
+import {
+  hideSignatureButton,
+  newSignatureItem,
+  savedSignature,
+  signatureMenu,
+  signatureTool,
+} from "../helpers/signature-helpers";
 
 // 9 A4 portrait pages, without any annotation.
 const PDF = "storybook/preview-files/pv_cm.pdf";
 const WORKER = "/pdf.worker.mjs";
+const SAVED_SIGNATURES = [1, 2].map((n) => ({
+  id: `signature-${n}`,
+  label: `Signature ${n}`,
+  src: `storybook/signatures/signature-${n}.svg`,
+}));
 
 /*
   A saved annotation is placed from the box it was added in, minus that
@@ -189,8 +201,8 @@ const goToPage = async (page: Page, pageNumber: number) => {
 };
 
 /**
- * Save the annotations, then wait for the saved PDF to show the annotation
- * of class `annotationClass` on page `pageNumber`.
+ * Save the annotations, then wait for the saved PDF to show those of class
+ * `annotationClass` on page `pageNumber`.
  */
 const saveAnnotations = async (
   page: Page,
@@ -200,7 +212,7 @@ const saveAnnotations = async (
   // Saving reloads and redraws the whole PDF: the test gets 3 × the time.
   test.slow();
   const viewerBefore = await page.evaluateHandle(() => window.pdfViewer);
-  await page.getByRole("button", { name: "Save Annotated PDF" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
   // PdfEditor builds a new viewer for the saved PDF, back on page 1.
   await page.waitForFunction(
     (before) => !!window.pdfViewer && window.pdfViewer !== before,
@@ -211,7 +223,7 @@ const saveAnnotations = async (
   const saved = pdfPage(page, pageNumber).locator(
     `.annotationLayer .${annotationClass}`,
   );
-  await expect(saved).toBeAttached({ timeout: SAVED_PDF_TIMEOUT });
+  await expect(saved.first()).toBeAttached({ timeout: SAVED_PDF_TIMEOUT });
   return saved;
 };
 
@@ -219,26 +231,27 @@ const saveAnnotations = async (
 const expectUprightPages = (page: Page) =>
   expect(pageRotation(page)).toHaveAttribute("data-main-rotation", "0");
 
-/** Size of a text, in points as in the PDF, and its colour as #rrggbb. */
-type TextStyle = { size: number; colour: string };
-
 /** Width of the pages of PDF, in points: the unit of font sizes in a PDF. */
 const PAGE_WIDTH = 595.32;
 
+/** The Text button of the toolbar. */
+const textTool = (page: Page) =>
+  page.getByRole("button", { name: "Text", exact: true });
+
 const turnOnTextTool = async (page: Page) => {
-  const textMode = page.getByRole("button", { name: "Text" });
+  const textMode = textTool(page);
   await textMode.click();
   await expect(textMode).toHaveAttribute("aria-pressed", "true");
 };
 
-/** Choose the size and colour of the texts in the toolbar, Text tool on. */
-const chooseTextStyle = async (page: Page, { size, colour }: TextStyle) => {
-  // pdf.js ignores these choices until the first page has drawn its
-  // editing layer, which comes after the editing buttons are enabled.
-  await expect(pdfPage(page).locator(".annotationEditorLayer")).toBeAttached();
-  await page.getByLabel("Font size").selectOption(String(size));
-  await page.getByLabel("Text colour").fill(colour);
-};
+/** Bar under the selected annotation `box`. */
+const barOf = (box: Locator) => box.getByRole("toolbar");
+
+const smallerButton = (box: Locator) =>
+  barOf(box).getByRole("button", { name: "Decrease text size" });
+
+const largerButton = (box: Locator) =>
+  barOf(box).getByRole("button", { name: "Increase text size" });
 
 /**
  * Click on page `pageNumber` at `at` (fractions of the page), type
@@ -267,37 +280,27 @@ const writeText = async (
 };
 
 /**
- * Turn on the Text tool, choose `style` if given, and add a text box on
- * page `pageNumber` (1 by default). Returns the text box.
+ * Turn on the Text tool and add a text box on page `pageNumber` (1 by
+ * default). Returns the text box.
  */
 const addText = async (
   page: Page,
   at: Point,
   content: string,
-  { style, pageNumber = 1 }: { style?: TextStyle; pageNumber?: number } = {},
+  pageNumber = 1,
 ) => {
   await turnOnTextTool(page);
-  if (style) await chooseTextStyle(page, style);
   return writeText(page, at, content, pageNumber);
 };
 
-/** "#ff0000" → "rgb(255, 0, 0)", as the browser gives colours back. */
-const rgb = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return `rgb(${r}, ${g}, ${b})`;
-};
-
 /**
- * Check the size and colour of the text in `editor`. The size is measured
- * against the width of the page, so the page must be upright.
+ * Check the size of the text in `editor`, in points as in the PDF, and that
+ * it is black. The size is measured against the width of the page, so the
+ * page must be upright.
  */
-const expectTextStyle = async (
-  page: Page,
-  editor: Locator,
-  { size, colour }: TextStyle,
-) => {
+const expectBlackText = async (page: Page, editor: Locator, size: number) => {
   const text = editor.locator(".internal");
-  await expect(text).toHaveCSS("color", rgb(colour));
+  await expect(text).toHaveCSS("color", "rgb(0, 0, 0)");
   await expect
     .poll(async () => {
       const fontSize = await text.evaluate((el) =>
@@ -306,6 +309,56 @@ const expectTextStyle = async (
       return (fontSize / (await drawnPageWidth(page))) * PAGE_WIDTH;
     })
     .toBeCloseTo(size, 0);
+};
+
+/** Background of a box, as [red, green, blue, opacity]. */
+const background = (box: Locator) =>
+  box.evaluate((el) => {
+    const context = document.createElement("canvas").getContext("2d", {
+      willReadFrequently: true,
+    })!;
+    context.fillStyle = getComputedStyle(el).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return [...context.getImageData(0, 0, 1, 1).data];
+  });
+
+/** Grey: an annotation not saved yet. */
+const expectGrey = (box: Locator) =>
+  expect
+    .poll(async () => {
+      const [r, g, b, opacity] = await background(box);
+      return opacity > 0 && Math.max(r, g, b) - Math.min(r, g, b) < 20;
+    })
+    .toBe(true);
+
+const expectNoBackground = (box: Locator) =>
+  expect.poll(async () => (await background(box))[3]).toBe(0);
+
+/** Check that the bar of `box` is right under it on screen, centred. */
+const expectBarUnder = async (box: Locator) => {
+  await expect(barOf(box)).toBeVisible();
+  await expect(async () => {
+    const around = (await box.boundingBox())!;
+    const bar = (await barOf(box).boundingBox())!;
+    const gap = bar.y - (around.y + around.height);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(10);
+    const shift = bar.x + bar.width / 2 - (around.x + around.width / 2);
+    expect(Math.abs(shift)).toBeLessThan(1);
+    // Wider than high: not turned with the page.
+    expect(bar.width).toBeGreaterThanOrEqual(bar.height - 1);
+  }).toPass({ timeout: 5000 });
+};
+
+/** Drag `box` by `x` and `y` pixels. */
+const drag = async (page: Page, box: Locator, x: number, y: number) => {
+  const { x: left, y: top, width, height } = (await box.boundingBox())!;
+  const from = { x: left + width / 2, y: top + height / 2 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + x / 2, from.y + y / 2, { steps: 5 });
+  await page.mouse.move(from.x + x, from.y + y, { steps: 5 });
+  await page.mouse.up();
 };
 
 type PhotoFile = { name: string; mimeType: string; buffer: Buffer };
@@ -383,21 +436,18 @@ const dropFile = async (page: Page, target: Locator, file: PhotoFile) => {
 };
 
 /**
- * Turn on the Signature tool and click "New signature": pdf.js places an
- * empty box on page `pageNumber` (the page in view), and the window opens.
+ * Click Signature, which turns the tool on and opens its menu, then choose
+ * "New signature": pdf.js places an empty box on page `pageNumber` (the
+ * page in view), and the window opens.
  */
 const openSignatureWindow = async (page: Page, pageNumber = 1) => {
-  const signatureMode = page.getByRole("button", {
-    name: "Signature",
-    exact: true,
-  });
-  await signatureMode.click();
-  await expect(signatureMode).toHaveAttribute("aria-pressed", "true");
+  await signatureTool(page).click();
+  await expect(signatureTool(page)).toHaveAttribute("aria-pressed", "true");
   // pdf.js places the box in the editing layer of the page: wait for it.
   await expect(
     pdfPage(page, pageNumber).locator(".annotationEditorLayer"),
   ).toBeAttached({ timeout: PAGE_DRAWING_TIMEOUT });
-  await page.getByRole("button", { name: "New signature" }).click();
+  await newSignatureItem(page).click();
   await expect(signatureWindow(page)).toBeVisible();
 };
 
@@ -417,10 +467,61 @@ const addSignature = async (page: Page, pageNumber = 1) => {
   return editor;
 };
 
+/** Width / height of the ink in the image `src`, without its empty edges. */
+const inkRatio = (page: Page, src: string) =>
+  page.evaluate(async (src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    const { width, height } = Object.assign(canvas, {
+      width: image.width,
+      height: image.height,
+    });
+    const context = canvas.getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, width, height);
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (let i = 0; i < width * height; i++) {
+      if (data[4 * i + 3] < 128) continue; // transparent: no ink
+      xs.push(i % width);
+      ys.push(Math.floor(i / width));
+    }
+    const extent = (values: number[]) =>
+      values.reduce((a, b) => Math.max(a, b)) -
+      values.reduce((a, b) => Math.min(a, b));
+    return extent(xs) / extent(ys);
+  }, src);
+
+/**
+ * Place saved signature `n` on page `pageNumber` (the page in view).
+ * Returns the boxes of all the signatures on that page.
+ */
+const placeSavedSignature = async (page: Page, n: number, pageNumber = 1) => {
+  const boxes = pdfPage(page, pageNumber).locator(".signatureEditor");
+  const before = await boxes.count();
+  await signatureTool(page).click();
+  // pdf.js places the box in the editing layer of the page: wait for it.
+  await expect(
+    pdfPage(page, pageNumber).locator(".annotationEditorLayer"),
+  ).toBeAttached({ timeout: PAGE_DRAWING_TIMEOUT });
+  await savedSignature(page, n).click();
+  await expect(boxes).toHaveCount(before + 1);
+  await expect(boxes.last()).toBeVisible();
+  return boxes;
+};
+
 test.beforeEach(async ({ mount, page }) => {
-  await mount(<TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
+  await mount(
+    <TestPdfEditor
+      src={PDF}
+      pdfWorkerSrc={WORKER}
+      savedSignatures={SAVED_SIGNATURES}
+    />,
+  );
   // The editing buttons are enabled once pdf.js can edit the document…
-  await expect(page.getByRole("button", { name: "Text" })).toBeEnabled({
+  await expect(textTool(page)).toBeEnabled({
     timeout: 10000,
   });
   // …and the view can be set once the viewer has placed the pages.
@@ -571,9 +672,7 @@ test.describe("PDF Editor annotations", () => {
       page,
     }) => {
       await goToPage(page, 3);
-      const editor = await addText(page, { x: 0.3, y: 0.2 }, "Page 3 note", {
-        pageNumber: 3,
-      });
+      const editor = await addText(page, { x: 0.3, y: 0.2 }, "Page 3 note", 3);
       const inserted = await boxOnPage(page, editor, 3);
 
       const saved = await saveAnnotations(page, "freeTextAnnotation", 3);
@@ -584,89 +683,310 @@ test.describe("PDF Editor annotations", () => {
       ).toHaveCount(0);
     });
 
-    test("Writes a new text in the size and colour chosen in the toolbar, and keeps them once saved", async ({
+    test("Has its size buttons and its delete button under it, and keeps them there when moved", async ({
       page,
     }) => {
-      const style = { size: 20, colour: "#ff0000" };
-      const editor = await addText(page, { x: 0.3, y: 0.2 }, "Styled note", {
-        style,
-      });
-      await expectTextStyle(page, editor, style);
+      const text = await addText(page, { x: 0.3, y: 0.1 }, "Moving note");
+      await expectBarUnder(text);
+      await expect(barOf(text).getByRole("button")).toHaveCount(3);
+      const before = (await text.boundingBox())!;
+
+      await drag(page, text, 120, 60);
+      await expect
+        .poll(async () => (await text.boundingBox())!.y - before.y)
+        .toBeGreaterThan(40);
+      await expectBarUnder(text);
+    });
+
+    test("Is written in black, in the size chosen under the last one, and keeps it once saved", async ({
+      page,
+    }) => {
+      const first = await addText(page, { x: 0.3, y: 0.1 }, "First note");
+      await expectBlackText(page, first, 10);
+
+      await largerButton(first).click();
+      await expectBlackText(page, first, 13);
+      await largerButton(first).click();
+      await expectBlackText(page, first, 16);
+      await smallerButton(first).click();
+      await expectBlackText(page, first, 13);
+
+      const second = await writeText(page, { x: 0.3, y: 0.3 }, "Second note");
+      await expectBlackText(page, second, 13);
+      // The size of a text only changes when it is selected.
+      await largerButton(second).click();
+      await expectBlackText(page, second, 16);
+      await expectBlackText(page, first, 13);
 
       const saved = await saveAnnotations(page, "freeTextAnnotation");
-      await expect(saved).toHaveText("Styled note");
+      await expect(saved).toHaveCount(2);
 
-      // With the Text tool on again, pdf.js turns the saved text back into
-      // a text box, in the size and colour read from the saved PDF.
+      // With the Text tool on again, pdf.js turns the saved texts back into
+      // text boxes, in the size and colour read from the saved PDF.
       await turnOnTextTool(page);
-      const reopened = pdfPage(page).locator(".freeTextEditor", {
-        hasText: "Styled note",
-      });
-      await expectTextStyle(page, reopened, style);
+      const reopened = (content: string) =>
+        pdfPage(page).locator(".freeTextEditor", { hasText: content });
+      await expectBlackText(page, reopened("First note"), 13);
+      await expectBlackText(page, reopened("Second note"), 16);
     });
 
-    test("Gives the selected text, and the next ones, the size and colour chosen in the toolbar", async ({
+    test("Stops at the smallest and largest sizes", async ({ page }) => {
+      const text = await addText(page, { x: 0.3, y: 0.1 }, "Resized note");
+      for (let i = 0; i < 4; i++) await smallerButton(text).click();
+      await expectBlackText(page, text, 8);
+      for (let i = 0; i < 8; i++) await largerButton(text).click();
+      await expectBlackText(page, text, 28);
+    });
+
+    test("Quick clicks on a size button do not start editing the text", async ({
       page,
     }) => {
-      const first = await addText(page, { x: 0.3, y: 0.2 }, "First note");
-      // Before any choice, the text is written as the toolbar shows…
-      await expect(page.getByLabel("Font size")).toHaveValue("10");
-      await expect(page.getByLabel("Text colour")).toHaveValue("#000000");
-      await expectTextStyle(page, first, { size: 10, colour: "#000000" });
-
-      // …a choice changes the text still selected once validated…
-      const style = { size: 28, colour: "#0000ff" };
-      await expect(first).toHaveClass(/selectedEditor/);
-      await chooseTextStyle(page, style);
-      await expectTextStyle(page, first, style);
-
-      // …and the next texts are written in the same style.
-      const second = await writeText(page, { x: 0.3, y: 0.5 }, "Second note");
-      await expectTextStyle(page, second, style);
+      const text = await addText(page, { x: 0.3, y: 0.1 }, "Clicked note");
+      await largerButton(text).dblclick();
+      await expectBlackText(page, text, 16);
+      await expect(text.locator(".internal")).toHaveAttribute(
+        "contenteditable",
+        "false",
+      );
     });
 
-    test("Still shows the size and colour of the next text after switching tools", async ({
+    for (const rotation of [0, ...ROTATIONS] as const) {
+      test(`A size button stays under the pointer between two clicks, on pages turned by ${rotation}°`, async ({
+        page,
+      }) => {
+        // Long: resizing it moves its middle by more than a button.
+        const text = await addText(
+          page,
+          { x: 0.1, y: 0.1 },
+          "A note long enough to move its middle",
+        );
+        if (rotation) await rotatePages(page, rotation);
+        await text.scrollIntoViewIfNeeded();
+        await text.click();
+        await expectBarUnder(text);
+
+        await largerButton(text).hover();
+        const before = (await barOf(text).boundingBox())!;
+        for (let i = 0; i < 3; i++) {
+          await page.mouse.down();
+          await page.mouse.up();
+        }
+        const size = () =>
+          text
+            .locator(".internal")
+            .evaluate((el) => (el as HTMLElement).style.fontSize);
+        // 10 → 13 → 16 → 20
+        await expect.poll(size).toContain("20px");
+        const after = (await barOf(text).boundingBox())!;
+        expect(Math.abs(after.x - before.x)).toBeLessThan(1);
+        expect(Math.abs(after.y - before.y)).toBeLessThan(1);
+
+        // Once the pointer is gone, the bar goes back to the middle.
+        await page.mouse.move(5, 300);
+        await expectBarUnder(text);
+      });
+    }
+
+    test("The size buttons work with the keyboard", async ({ page }) => {
+      const text = await addText(page, { x: 0.3, y: 0.1 }, "Typed note");
+      await largerButton(text).focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Enter");
+      await expect(largerButton(text)).toBeFocused();
+      await expectBarUnder(text);
+      await expectBlackText(page, text, 16);
+    });
+
+    test("Selecting all the texts gives each its buttons, which resize them all", async ({
       page,
     }) => {
-      const style = { size: 28, colour: "#0000ff" };
-      await turnOnTextTool(page);
-      await chooseTextStyle(page, style);
+      const first = await addText(page, { x: 0.3, y: 0.1 }, "First note");
+      const second = await writeText(page, { x: 0.3, y: 0.3 }, "Second note");
+      await page.keyboard.press("ControlOrMeta+a");
+      await expectBarUnder(first);
+      await expectBarUnder(second);
 
-      // Signature tool on, then Text again: the toolbar is drawn anew…
-      const signatureMode = page.getByRole("button", {
-        name: "Signature",
-        exact: true,
+      await largerButton(first).click();
+      await expectBlackText(page, first, 13);
+      await expectBlackText(page, second, 13);
+    });
+
+    test("The delete button removes the text", async ({ page }) => {
+      const text = await addText(page, { x: 0.3, y: 0.1 }, "Deleted note");
+      await barOf(text).locator(".delete").click();
+      await expect(text).toHaveCount(0);
+    });
+
+    test("Is grey until saved, then again once changed", async ({ page }) => {
+      const first = await addText(page, { x: 0.3, y: 0.1 }, "Grey note");
+      // Another text is selected: the first one shows its own colour.
+      const second = await writeText(page, { x: 0.3, y: 0.3 }, "Other note");
+      await expectGrey(first);
+      // Still grey with the tool off.
+      await textTool(page).click();
+      await expect(textTool(page)).toHaveAttribute("aria-pressed", "false");
+      await expectGrey(first);
+      await expectGrey(second);
+
+      const saved = await saveAnnotations(page, "freeTextAnnotation");
+      await expect(saved).toHaveCount(2);
+      await expectNoBackground(saved.first());
+
+      // The saved texts are boxes again with the tool on, but not grey…
+      await turnOnTextTool(page);
+      const reopened = (content: string) =>
+        pdfPage(page).locator(".freeTextEditor", { hasText: content });
+      await expectNoBackground(reopened("Grey note"));
+      await expectNoBackground(reopened("Other note"));
+
+      // …until one is changed: the PDF no longer has it as it is shown.
+      await reopened("Grey note").click();
+      await largerButton(reopened("Grey note")).click();
+      await reopened("Other note").click();
+      await page.mouse.move(0, 0);
+      await expectGrey(reopened("Grey note"));
+    });
+
+    for (const rotation of ROTATIONS) {
+      test(`Keeps its bar under it when the pages are turned by ${rotation}° afterwards`, async ({
+        page,
+      }) => {
+        const text = await addText(page, { x: 0.5, y: 0.15 }, "Turned note");
+        await rotatePages(page, rotation);
+        await text.scrollIntoViewIfNeeded();
+        await text.click();
+        await expectBarUnder(text);
       });
-      await signatureMode.click();
-      await expect(signatureMode).toHaveAttribute("aria-pressed", "true");
-      await turnOnTextTool(page);
-
-      // …and still shows the style the next text is written in.
-      await expect(page.getByLabel("Font size")).toHaveValue("28");
-      await expect(page.getByLabel("Text colour")).toHaveValue("#0000ff");
-      const text = await writeText(page, { x: 0.3, y: 0.2 }, "After switch");
-      await expectTextStyle(page, text, style);
-    });
-
-    test("Shows the size and colour of the text selected", async ({ page }) => {
-      const first = await addText(page, { x: 0.3, y: 0.2 }, "Default note");
-      const second = await writeText(page, { x: 0.3, y: 0.5 }, "Styled note");
-      // The second text, still selected, takes this style.
-      await chooseTextStyle(page, { size: 28, colour: "#ff0000" });
-
-      await first.click();
-      await expect(first).toHaveClass(/selectedEditor/);
-      await expect(page.getByLabel("Font size")).toHaveValue("10");
-      await expect(page.getByLabel("Text colour")).toHaveValue("#000000");
-
-      await second.click();
-      await expect(second).toHaveClass(/selectedEditor/);
-      await expect(page.getByLabel("Font size")).toHaveValue("28");
-      await expect(page.getByLabel("Text colour")).toHaveValue("#ff0000");
-    });
+    }
   });
 
   test.describe("Signature", () => {
+    test("Signature turns the tool on and opens its menu, every time it is clicked", async ({
+      page,
+    }) => {
+      await signatureTool(page).click();
+      await expect(signatureTool(page)).toHaveAttribute("aria-pressed", "true");
+      await expect(signatureTool(page)).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      await expect(newSignatureItem(page)).toBeVisible();
+
+      // Escape closes the menu, the tool stays on…
+      await page.keyboard.press("Escape");
+      await expect(signatureMenu(page)).toBeHidden();
+      // ("New signature" is only in the menu, not a button of the toolbar)
+      await expect(
+        page.getByRole("button", { name: "New signature" }),
+      ).toHaveCount(0);
+      await expect(signatureTool(page)).toHaveAttribute("aria-pressed", "true");
+
+      // …and Signature opens the menu again, for another signature.
+      await signatureTool(page).click();
+      await expect(newSignatureItem(page)).toBeVisible();
+    });
+
+    test("Places a saved signature without opening the window, and keeps it once saved", async ({
+      page,
+    }) => {
+      await placeSavedSignature(page, 2);
+      await expect(signatureMenu(page)).toBeHidden();
+      await expect(signatureWindow(page)).toBeHidden();
+
+      const saved = await saveAnnotations(page, "stampAnnotation");
+      await expect(saved).toHaveAccessibleName("Signé par Prénom Nom");
+    });
+
+    for (const { id, label, src } of SAVED_SIGNATURES) {
+      test(`Places the signature chosen, undistorted: ${label}`, async ({
+        page,
+      }) => {
+        const boxes = await placeSavedSignature(page, Number(id.slice(-1)));
+        const { width, height } = (await boxes.boundingBox())!;
+        // pdf.js's margins around the ink change the proportions by 4 % at
+        // most; those of the two signatures are further apart than 8 %.
+        const ratio = width / height / (await inkRatio(page, src));
+        expect(Math.abs(ratio - 1)).toBeLessThan(0.08);
+      });
+    }
+
+    test("Places several saved signatures, all kept once saved", async ({
+      page,
+    }) => {
+      await placeSavedSignature(page, 1);
+      await placeSavedSignature(page, 2);
+
+      const saved = await saveAnnotations(page, "stampAnnotation");
+      await expect(saved).toHaveCount(2);
+    });
+
+    test("Only has a delete button, under it, which removes it", async ({
+      page,
+    }) => {
+      const box = await placeSavedSignature(page, 1);
+      await expectBarUnder(box);
+      await expect(barOf(box).getByRole("button")).toHaveCount(1);
+
+      await barOf(box).getByRole("button").click();
+      await expect(box).toHaveCount(0);
+    });
+
+    test("Is grey until saved", async ({ page }) => {
+      const boxes = await placeSavedSignature(page, 1);
+      await placeSavedSignature(page, 2);
+      // The second one is selected: the first one shows its own colour.
+      await expectGrey(boxes.first());
+
+      const saved = await saveAnnotations(page, "stampAnnotation");
+      await expectNoBackground(saved.first());
+
+      // With a tool on, pdf.js turns the saved signatures into images.
+      await turnOnTextTool(page);
+      const images = pdfPage(page).locator(".stampEditor");
+      await expect(images).toHaveCount(2);
+      await expectNoBackground(images.first());
+      await expectNoBackground(images.last());
+    });
+
+    test("Places a saved signature on the page in view", async ({ page }) => {
+      await goToPage(page, 3);
+      await placeSavedSignature(page, 1, 3);
+      await expect(page.locator(".signatureEditor")).toHaveCount(1);
+    });
+
+    // A saved signature is read without knowing the page, unlike a photo:
+    // pdf.js turns it when it places it. A quarter turn swaps its sides.
+    test("Turns a saved signature added on a page rotated by 90° with the page once saved", async ({
+      page,
+    }) => {
+      await rotatePages(page, 90);
+      const inserted = await boxOnPage(
+        page,
+        await placeSavedSignature(page, 1),
+      );
+
+      const saved = await saveAnnotations(page, "stampAnnotation");
+      await expectUprightPages(page);
+      expectSameBox(await boxOnPage(page, saved), unrotate(inserted, 90));
+    });
+
+    test("The trash button takes a signature off the menu, which stays open", async ({
+      page,
+    }) => {
+      await signatureTool(page).click();
+      await savedSignature(page, 1).hover();
+      await hideSignatureButton(page, 1).click();
+
+      await expect(savedSignature(page, 1)).toHaveCount(0);
+      await expect(savedSignature(page, 2)).toBeVisible();
+      // Nothing is placed on the page.
+      await expect(page.locator(".signatureEditor")).toHaveCount(0);
+
+      // The keyboard still works, though the clicked button is gone.
+      await page.keyboard.press("Escape");
+      await expect(signatureMenu(page)).toBeHidden();
+    });
+
     test("New signature opens the window, with an empty box hidden on the page", async ({
       page,
     }) => {
@@ -699,7 +1019,8 @@ test.describe("PDF Editor annotations", () => {
         await expect(pdfPage(page).locator(".signatureEditor")).toHaveCount(0);
 
         // The window opens empty for the next signature.
-        await page.getByRole("button", { name: "New signature" }).click();
+        await signatureTool(page).click();
+        await newSignatureItem(page).click();
         await expect(dropZone(page)).toBeVisible();
         await expect(signaturePreview(page)).toBeHidden();
         await expect(addSignatureButton(page)).toBeDisabled();

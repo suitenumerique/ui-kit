@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/experimental-ct-react";
 import type { Page } from "@playwright/test";
-import { PdfEditor } from "../../src/components/preview/viewers/pdf-editor/PdfEditor";
+// PdfEditor inside the kit's provider, which its signature menu needs.
+import { TestPdfEditor } from "../helpers/mount-pdf-editor";
 
 // 9 A4 pages.
 const PDF = "storybook/preview-files/pv_cm.pdf";
@@ -20,7 +21,7 @@ const pdfWorkers = (page: Page) =>
 
 test.describe("PDF Editor", () => {
   test("Renders the pages and the text layer", async ({ mount, page }) => {
-    await mount(<PdfEditor src={PDF} pdfWorkerSrc="/pdf.worker.mjs" />);
+    await mount(<TestPdfEditor src={PDF} pdfWorkerSrc="/pdf.worker.mjs" />);
 
     await expect(page.locator(".pdfViewer .page")).toHaveCount(9, { timeout: 10000 });
     await expect(page.locator('.page[data-page-number="1"] canvas')).toBeVisible({ timeout: 10000 });
@@ -33,7 +34,7 @@ test.describe("PDF Editor", () => {
     mount,
     page,
   }) => {
-    await mount(<PdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
+    await mount(<TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
     await expect(pageCanvas(page, 1)).toBeVisible({ timeout: 10000 });
 
     // The editor fills the viewport (position: absolute; inset: 0). Without
@@ -47,8 +48,40 @@ test.describe("PDF Editor", () => {
     }).toPass({ timeout: 10000 });
   });
 
+  test("Floats the tools over the pages, centred, with the Done button on the right", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
+    await expect(pageCanvas(page, 1)).toBeVisible({ timeout: 10000 });
+    const viewportWidth = page.viewportSize()!.width;
+    const tools = page.locator(".pdf-editor__tools");
+    const done = page.getByRole("button", { name: "Done" });
+
+    const toolsBox = (await tools.boundingBox())!;
+    expect(
+      Math.abs(toolsBox.x + toolsBox.width / 2 - viewportWidth / 2),
+    ).toBeLessThan(1);
+    const doneBox = (await done.boundingBox())!;
+    expect(viewportWidth - (doneBox.x + doneBox.width)).toBeLessThan(20);
+
+    // At first, they hide nothing of the first page…
+    const firstPage = page.locator('.page[data-page-number="1"] .canvasWrapper');
+    expect((await firstPage.boundingBox())!.y).toBeGreaterThan(
+      toolsBox.y + toolsBox.height,
+    );
+    // …then stay in place when the pages scroll behind them.
+    await page.mouse.move(viewportWidth / 2, 400);
+    await page.mouse.wheel(0, 300);
+    await expect
+      .poll(async () => (await firstPage.boundingBox())!.y)
+      .toBeLessThan(0);
+    expect(await tools.boundingBox()).toEqual(toolsBox);
+    expect(await done.boundingBox()).toEqual(doneBox);
+  });
+
   test("Draws the content of the first page", async ({ mount, page }) => {
-    await mount(<PdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
+    await mount(<TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
     const canvas = pageCanvas(page, 1);
     await expect(canvas).toBeVisible({ timeout: 10000 });
 
@@ -75,7 +108,7 @@ test.describe("PDF Editor", () => {
     mount,
     page,
   }) => {
-    await mount(<PdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
+    await mount(<TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />);
     await expect(pageCanvas(page, 1)).toBeVisible({ timeout: 10000 });
     await expect(pageCanvas(page, 9)).not.toBeAttached();
 
@@ -86,13 +119,13 @@ test.describe("PDF Editor", () => {
 
   test("Replaces the document when src changes", async ({ mount, page }) => {
     const component = await mount(
-      <PdfEditor src={PDF} pdfWorkerSrc={WORKER} />,
+      <TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />,
     );
     await expect(page.locator(".pdfViewer .page")).toHaveCount(9, {
       timeout: 10000,
     });
 
-    await component.update(<PdfEditor src={OTHER_PDF} pdfWorkerSrc={WORKER} />);
+    await component.update(<TestPdfEditor src={OTHER_PDF} pdfWorkerSrc={WORKER} />);
 
     await expect(page.locator(".pdfViewer .page")).toHaveCount(3, {
       timeout: 10000,
@@ -119,7 +152,7 @@ test.describe("PDF Editor", () => {
     page.on("pageerror", (error) => errors.push(error));
 
     const component = await mount(
-      <PdfEditor src={PDF} pdfWorkerSrc={WORKER} />,
+      <TestPdfEditor src={PDF} pdfWorkerSrc={WORKER} />,
     );
     await expect(pageCanvas(page, 1)).toBeVisible({ timeout: 10000 });
     expect(pdfWorkers(page)).toHaveLength(1);
