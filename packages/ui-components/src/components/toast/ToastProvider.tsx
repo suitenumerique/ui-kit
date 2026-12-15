@@ -51,6 +51,32 @@ export const useToastProvider = () => {
   return context;
 };
 
+// Where `toast()` sends its calls: the outermost provider, usually the one
+// `CunninghamProvider` renders at the root of the app.
+let rootProvider: ToastProviderContext | undefined;
+
+const getRootProvider = () => {
+  if (rootProvider === undefined) {
+    throw new Error("toast() must be called while a ToastProvider is mounted.");
+  }
+  return rootProvider;
+};
+
+/**
+ * Raises a toast from outside React, e.g. in a query error handler. Same
+ * arguments as the `toast` of `useToastProvider`.
+ */
+export const toast = Object.assign(
+  (...args: Parameters<ToastProviderContext["toast"]>) =>
+    getRootProvider().toast(...args),
+  {
+    update: (...args: Parameters<ToastProviderContext["updateToast"]>) =>
+      getRootProvider().updateToast(...args),
+    dismiss: (...args: Parameters<ToastProviderContext["dismissToast"]>) =>
+      getRootProvider().dismissToast(...args),
+  },
+);
+
 const DEFAULT_TOAST_DURATION = 6000;
 /** Below this, some users cannot read the toast before it goes. */
 const MIN_TOAST_DURATION = 5000;
@@ -132,6 +158,7 @@ export const ToastProvider = ({
   const ownId = useId();
   const target = containerId ?? ownId;
   const { currentLocale } = useCunningham();
+  const isNested = useContext(ToastContext) !== undefined;
 
   // Each provider owns its queue, so a toast lands where it was raised.
   const [queue] = useState(() => new AnimatedToastQueue<ToastId>());
@@ -308,6 +335,20 @@ export const ToastProvider = ({
       },
     };
   }, [queue, target]);
+
+  // Children's effects run first: checking for a parent provider, rather than
+  // who mounts first, keeps a nested provider from taking `toast()` over.
+  useEffect(() => {
+    if (isNested || rootProvider !== undefined) {
+      return;
+    }
+    rootProvider = context;
+    return () => {
+      if (rootProvider === context) {
+        rootProvider = undefined;
+      }
+    };
+  }, [isNested, context]);
 
   const side = slideSideFromPosition(position);
 

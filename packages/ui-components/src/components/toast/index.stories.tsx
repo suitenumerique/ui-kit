@@ -4,6 +4,7 @@ import { Toast } from ":/components/toast/index";
 import { CircleCheckFilled } from ":/components/icon/icons/CircleCheckFilled";
 import { Button } from ":/components/button";
 import {
+  toast,
   ToastProvider,
   useToastProvider,
 } from ":/components/toast/ToastProvider";
@@ -224,6 +225,16 @@ export const Stacked: Story = {
       </div>
     );
   },
+};
+
+export const OutsideReact: Story = {
+  render: () => (
+    <div style={{ height: "300px" }}>
+      <Button onClick={() => toast("Something went wrong", VariantType.ERROR)}>
+        Create toast without the hook
+      </Button>
+    </div>
+  ),
 };
 
 const PositionTrigger = ({

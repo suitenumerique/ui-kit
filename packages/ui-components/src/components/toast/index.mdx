@@ -175,6 +175,32 @@ the one the toast was raised with. `disableAnimate` belongs to that timer: passi
 `false` starts it (the toast's duration, or the default), and `true` stops it. Turning
 a toast into an error or a warning stops its timer, unless it was given a `duration`.
 
+## Outside React
+
+Where a hook can't be called, e.g. in a query error handler, import `toast`. It takes
+the same arguments and goes to the provider `CunninghamProvider` renders. It throws if
+no provider is mounted.
+
+<Canvas of={Stories.OutsideReact} />
+
+<Source
+  language='tsx'
+  dark
+  format={false}
+  code={`
+import { toast, VariantType } from "@gouvfr-lasuite/ui-components";
+
+const queryClient = new QueryClient({
+queryCache: new QueryCache({
+onError: () => toast("Something went wrong", VariantType.ERROR),
+}),
+});
+
+const id = toast("Uploading", VariantType.INFO, { progress: 15 });
+toast.update(id, { progress: 60 });
+toast.dismiss(id);
+`}/>
+
 ## Accessibility
 
 Toasts are built on the React Aria toast region. The region is a landmark named after

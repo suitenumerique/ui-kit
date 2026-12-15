@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { within } from "@testing-library/dom";
 import { CunninghamProvider } from ":/components/provider";
 import {
+  toast as toastOutsideReact,
   ToastProvider,
   useToastProvider,
 } from ":/components/toast/ToastProvider";
@@ -92,6 +93,43 @@ describe("<ToastProvider />", () => {
 
     const toast = await findToast("Saved");
     expect(document.getElementById("nested")).toContainElement(toast);
+  });
+
+  describe("toast() outside React", () => {
+    it("raises, updates and dismisses a toast in the root provider", async () => {
+      render(
+        <CunninghamProvider>
+          <ToastProvider containerId="nested" />
+        </CunninghamProvider>,
+      );
+
+      // 1. It lands in the root provider, not in the nested one.
+      let id = "";
+      act(() => {
+        id = toastOutsideReact("Network error", VariantType.ERROR);
+      });
+      const toast = await findToast("Network error");
+      expect(toast.closest("[role='region']")).not.toHaveAttribute(
+        "id",
+        "nested",
+      );
+
+      // 2. The returned id updates it.
+      act(() => toastOutsideReact.update(id, { message: "Still offline" }));
+      await findToast("Still offline");
+
+      // 3. And dismisses it.
+      act(() => toastOutsideReact.dismiss(id));
+      await waitFor(() =>
+        expect(document.querySelector(".c__toast")).not.toBeInTheDocument(),
+      );
+    });
+
+    it("throws when no provider is mounted", () => {
+      expect(() => toastOutsideReact("Lost", VariantType.ERROR)).toThrow(
+        "toast() must be called while a ToastProvider is mounted.",
+      );
+    });
   });
 
   it("shows the progress next to the message", async () => {
