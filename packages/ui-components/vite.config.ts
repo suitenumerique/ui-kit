@@ -17,13 +17,12 @@ const pkg = JSON.parse(
 // bundles a copy of a third-party library. Consumers install these (they are
 // declared as deps/peerDeps) and their bundler dedupes shared ones — which also
 // keeps context-bearing libraries (react-aria-components / react-stately) as
-// singletons. `pdfjs-dist` is a transitive dep of react-pdf to keep external too.
+// singletons.
 // Dependency CSS that belongs in the published stylesheet is pulled in via
 // library.scss, so externalizing the JS does not drop any styles.
 const externalPackages = [
   ...Object.keys(pkg.dependencies ?? {}),
   ...Object.keys(pkg.peerDependencies ?? {}),
-  "pdfjs-dist",
 ];
 
 const isExternal = (id: string) =>
