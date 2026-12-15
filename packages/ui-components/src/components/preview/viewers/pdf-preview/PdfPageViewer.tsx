@@ -179,7 +179,8 @@ export function PdfPageViewer({
         if (pageOffset !== undefined) {
           offset += PAGE_GAP * zoom + pageOffset * heightOf(page);
         }
-        offset = Math.max(0, offset);
+        // Rounded: Safari drops the decimals, and the page would drift up.
+        offset = Math.max(0, Math.round(offset));
         listRef.current.scrollToPosition(offset);
         // Only the first time: the list then tells its scroll itself.
         setScrollTop((prev) => prev ?? offset);

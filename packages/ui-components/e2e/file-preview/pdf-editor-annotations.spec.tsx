@@ -935,10 +935,14 @@ test.describe("PDF Editor annotations", () => {
     });
 
     test("Is grey until saved", async ({ page }) => {
-      const boxes = await placeSavedSignature(page, 1);
-      await placeSavedSignature(page, 2);
-      // The second one is selected: the first one shows its own colour.
-      await expectGrey(boxes.first());
+      await placeSavedSignature(page, 1);
+      const boxes = await placeSavedSignature(page, 2);
+      // The second one is selected: the first one shows its own colour. Not
+      // boxes.first(): pdf.js sorts them by their place on the page.
+      await expect(boxes).toHaveCount(2);
+      await expectGrey(
+        pdfPage(page).locator(".signatureEditor:not(.selectedEditor)"),
+      );
 
       const saved = await saveAnnotations(page, "stampAnnotation");
       await expectNoBackground(saved.first());

@@ -43,13 +43,12 @@ interface UsePdfEditorOptions extends Omit<PdfViewerProps, "onClick"> {
 }
 
 /**
- * Takes the annotations not saved out of the PDF's memory. The PDF is also
- * the preview's, and outlives the editor: left there, they would be written
- * by the next save without being shown.
+ * Takes what is not saved out of the PDF's memory: the annotations, and the
+ * form fields filled in. The PDF is also the preview's, and outlives the
+ * editor: left there, they would be written by the next save.
  */
-const dropUnsavedAnnotations = ({ annotationStorage }: PDFDocumentProxy) => {
-  for (const [key] of [...annotationStorage])
-    if (key.startsWith("pdfjs_internal_editor_")) annotationStorage.remove(key);
+const dropUnsavedChanges = ({ annotationStorage }: PDFDocumentProxy) => {
+  for (const [key] of [...annotationStorage]) annotationStorage.remove(key);
   annotationStorage.resetModifiedIds();
 };
 
@@ -199,7 +198,7 @@ export function usePdfEditor(options: UsePdfEditorOptions) {
       setEditorReady(false);
       // @ts-expect-error pdf.js accepts null to reset the viewer
       viewer.setDocument(null); // reset the view, destroy the editing tools
-      dropUnsavedAnnotations(pdf);
+      dropUnsavedChanges(pdf);
       abortController.abort(); // stop watching resizes and scrolls
       l10n.destroy(); // stop writing texts in the container
     };

@@ -187,7 +187,9 @@ test.describe("PDF preview, from reading to editing and back", () => {
 
     // Moving in the editor counts too.
     await startEditing(page, 3);
-    await page.locator('[data-thumb-page="5"]').click();
+    // Not click(): it scrolls the list first, which ignores the clicks while
+    // it scrolls.
+    await page.locator('[data-thumb-page="5"]').dispatchEvent("click");
     await waitForPage(editedPage(page, 5));
     await expect(getPageInput(page)).toHaveValue("5");
     const newPlace = await boxOf(editedPage(page, 5));

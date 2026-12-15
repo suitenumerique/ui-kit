@@ -35,7 +35,10 @@ export const goToPosition = (viewer: PDFViewer, position: PdfViewPosition) => {
   const { container } = viewer;
   const page = rectOf(viewer, position.page);
   const pageTop = page.top - container.getBoundingClientRect().top;
-  container.scrollTop += pageTop + position.pageOffset * page.height;
+  /* Rounded: Safari drops the decimals, and the page would drift up. */
+  container.scrollTop = Math.round(
+    container.scrollTop + pageTop + position.pageOffset * page.height,
+  );
   container.scrollLeft =
     position.left * (container.scrollWidth - container.clientWidth);
 };
