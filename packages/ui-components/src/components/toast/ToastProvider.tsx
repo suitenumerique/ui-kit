@@ -16,12 +16,13 @@ import {
 import { I18nProvider } from "@react-aria/i18n";
 import { announce } from "@react-aria/live-announcer";
 import { isActionList } from ":/components/notification/NotificationContent";
-import { Toast, ToastProps } from ":/components/toast/index";
+import { Toast } from ":/components/toast/index";
 import { useCunningham } from ":/components/provider";
 import { VariantType } from ":/utils/VariantUtils";
 import {
   ToastDismissParams,
   ToastId,
+  ToastOptions,
   ToastPosition,
   ToastUpdateOptions,
 } from "./types";
@@ -33,7 +34,7 @@ export interface ToastProviderContext {
   toast: (
     message: string,
     type?: VariantType,
-    options?: Partial<Omit<ToastProps, "type">>,
+    options?: ToastOptions,
   ) => ToastId;
   updateToast: (id: ToastId, options?: ToastUpdateOptions) => void;
   dismissToast: (params?: ToastId | ToastDismissParams) => void;
@@ -89,7 +90,7 @@ type ToastState = {
   type: VariantType;
   /** Kept off `props` so an update can rebuild the timer from it. */
   duration?: number;
-  props: Partial<Omit<ToastProps, "type" | "duration">>;
+  props: Omit<ToastOptions, "duration">;
 };
 
 const isAssertive = (type: VariantType) =>
@@ -368,28 +369,40 @@ export const ToastProvider = ({
             if (!state) {
               return <></>;
             }
-            const { onDelete: _onDelete, ...presentation } = state.props;
+            const {
+              onDelete: _onDelete,
+              render,
+              ...presentation
+            } = state.props;
             const messageId = `${toast.content}-message`;
+            const close = () => queue.close(toast.key);
             return (
               <AriaToast
                 data-toast-key={toast.key}
                 toast={toast}
                 className="c__toast__item"
-                aria-labelledby={messageId}
+                // Custom content has no message element to point at.
+                {...(render
+                  ? { "aria-label": state.message }
+                  : { "aria-labelledby": messageId })}
               >
-                <Toast
-                  {...presentation}
-                  // A toast without a timer needs a way out.
-                  canClose={
-                    presentation.canClose ?? timeoutOf(state) === undefined
-                  }
-                  type={state.type}
-                  messageId={messageId}
-                  suppressLive
-                  closeToast={() => queue.close(toast.key)}
-                >
-                  {state.message}
-                </Toast>
+                {render ? (
+                  render({ close })
+                ) : (
+                  <Toast
+                    {...presentation}
+                    // A toast without a timer needs a way out.
+                    canClose={
+                      presentation.canClose ?? timeoutOf(state) === undefined
+                    }
+                    type={state.type}
+                    messageId={messageId}
+                    suppressLive
+                    closeToast={close}
+                  >
+                    {state.message}
+                  </Toast>
+                )}
               </AriaToast>
             );
           }}

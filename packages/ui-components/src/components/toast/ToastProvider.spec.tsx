@@ -132,6 +132,54 @@ describe("<ToastProvider />", () => {
     });
   });
 
+  it("renders custom content, named and announced by the message only", async () => {
+    const announced = (text: string) =>
+      [
+        ...document.querySelectorAll("[data-live-announcer] [aria-live] > *"),
+      ].filter((node) => node.textContent === text);
+    const upload =
+      (progress: number) =>
+      ({ close }: { close: () => void }) => (
+        <div>
+          <p>report.pdf {progress}%</p>
+          <button type="button" onClick={close}>
+            Close upload
+          </button>
+        </div>
+      );
+
+    render(<CunninghamProvider />);
+    let id = "";
+    act(() => {
+      id = toastOutsideReact("Uploading 2 files", VariantType.INFO, {
+        disableAnimate: true,
+        render: upload(40),
+      });
+    });
+
+    // 1. The custom content replaces the kit toast, named by the message.
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Uploading 2 files",
+    });
+    expect(within(dialog).getByText("report.pdf 40%")).toBeInTheDocument();
+    expect(dialog.querySelector(".c__toast")).toBeNull();
+
+    // 2. The message is announced once.
+    await waitFor(() => expect(announced("Uploading 2 files")).toHaveLength(1));
+
+    // 3. New content alone is shown, not announced.
+    act(() => toastOutsideReact.update(id, { render: upload(80) }));
+    await screen.findByText("report.pdf 80%");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(announced("Uploading 2 files")).toHaveLength(1);
+
+    // 4. `close` closes the toast.
+    await userEvent.setup().click(screen.getByText("Close upload"));
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+  });
+
   it("shows the progress next to the message", async () => {
     const Inner = () => {
       const { toast } = useToastProvider();

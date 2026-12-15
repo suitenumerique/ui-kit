@@ -201,6 +201,35 @@ toast.update(id, { progress: 60 });
 toast.dismiss(id);
 `}/>
 
+## Custom content
+
+When the toast's layout is not enough, e.g. a list of uploading files, `render`
+replaces the whole content. The kit then adds no icon, close button or styling: `render`
+gets a `close` callback to close the toast.
+
+The message is still required: it names the toast and is what screen readers announce.
+Updating only `render` announces nothing, so a progress can move often without being
+read out. Pass a new `message` when something worth announcing happens.
+
+<Canvas of={Stories.CustomContent} />
+
+<Source
+  language='tsx'
+  dark
+  format={false}
+  code={`
+const id = toast("Uploading 3 files", VariantType.INFO, {
+  disableAnimate: true,
+  render: ({ close }) => <UploadList files={files} onCancel={close} />,
+});
+
+// Shown, not announced.
+updateToast(id, { render: ({ close }) => <UploadList files={files} onCancel={close} /> });
+
+// Announced once.
+updateToast(id, { message: "3 files uploaded" });
+`}/>
+
 ## Accessibility
 
 Toasts are built on the React Aria toast region. The region is a landmark named after

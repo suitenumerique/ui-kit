@@ -237,6 +237,64 @@ export const OutsideReact: Story = {
   ),
 };
 
+const UploadContent = ({
+  progress,
+  close,
+}: {
+  progress: number;
+  close: () => void;
+}) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      padding: "8px 12px",
+      border:
+        "1px solid var(--c--contextuals--border--semantic--neutral--tertiary)",
+      borderRadius: "8px",
+      background: "var(--c--contextuals--background--surface--primary)",
+    }}
+  >
+    <span style={{ flex: 1 }}>report.pdf {progress}%</span>
+    <Button size="small" variant="tertiary" onClick={close}>
+      {progress < 100 ? "Cancel" : "Close"}
+    </Button>
+  </div>
+);
+
+export const CustomContent: Story = {
+  render: () => {
+    const { toast, updateToast } = useToastProvider();
+    const start = () => {
+      let progress = 0;
+      const id = toast("Uploading report.pdf", VariantType.INFO, {
+        disableAnimate: true,
+        render: ({ close }) => <UploadContent progress={0} close={close} />,
+      });
+      const timer = setInterval(() => {
+        progress += 20;
+        const render = ({ close }: { close: () => void }) => (
+          <UploadContent progress={progress} close={close} />
+        );
+        if (progress < 100) {
+          // Only the content changes: nothing is announced.
+          updateToast(id, { render });
+          return;
+        }
+        clearInterval(timer);
+        // A new message: announced once.
+        updateToast(id, { message: "report.pdf uploaded", render });
+      }, 1000);
+    };
+    return (
+      <div style={{ height: "300px" }}>
+        <Button onClick={start}>Start upload</Button>
+      </div>
+    );
+  },
+};
+
 const PositionTrigger = ({
   label,
   buttonAtBottom = false,

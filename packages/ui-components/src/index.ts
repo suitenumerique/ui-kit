@@ -124,10 +124,12 @@ export type {
   ToastAction,
   ToastDismissParams,
   ToastId,
+  ToastOptions,
   ToastPosition,
   ToastProps,
   ToastProviderContext,
   ToastProviderProps,
+  ToastRender,
   ToastUpdateOptions,
   TooltipProps,
 } from "./cunningham";

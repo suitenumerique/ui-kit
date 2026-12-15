@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import {
   NotificationAction,
   NotificationProps,
@@ -27,6 +28,17 @@ export interface ToastProps extends NotificationProps {
 }
 
 /**
+ * Replaces the whole toast content, e.g. a list of uploading files. The
+ * message still names the toast and is what screen readers announce.
+ */
+export type ToastRender = (props: { close: () => void }) => ReactNode;
+
+/** What `toast` takes on top of the message and the variant. */
+export type ToastOptions = Partial<Omit<ToastProps, "type">> & {
+  render?: ToastRender;
+};
+
+/**
  * What `updateToast` can change on a live toast. The toast keeps its wrapper
  * and its variant styling across an update, and the message is replaced
  * through `message`.
@@ -36,6 +48,8 @@ export type ToastUpdateOptions = Partial<
 > & {
   /** Replaces the message the toast was raised with. */
   message?: string;
+  /** Replaces the custom content. Not announced, unlike `message`. */
+  render?: ToastRender;
 };
 
 /** Dismisses one toast, or all of them without `id`, in the given provider. */
