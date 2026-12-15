@@ -10,25 +10,59 @@
 
 /* ---------- 1. Layout ---------- */
 
+/* In place of PdfPageViewer, whose class it also has. */
 .pdf-editor {
-  position: absolute;
-  inset: 0;
+  position: relative;
+
+  /*
+    Same space around the pages as in PdfPageViewer: PAGE_GAP (pdfConsts.tsx)
+    at 100 %. Never size the pages here: pdf.js computes it from the zoom.
+  */
+  --page-margin: calc(16px * var(--pdf-editor-zoom)) auto 0;
+  --page-border: none;
+  --pdfViewer-padding-bottom: calc(16px * var(--pdf-editor-zoom));
 
   /* pdf.js scrolls this element, and requires it to be absolute. */
   &__viewer {
     position: absolute;
     inset: 0;
     overflow: auto;
-    box-sizing: border-box;
-    /* Page 1 starts under the toolbar, the pages then scroll behind it. */
-    padding-top: 64px;
-    /* Keeps the selected box (z-index: 100000 in pdf.js) behind it too. */
+    /* Keeps the selected box (z-index: 100000 in pdf.js) behind the toolbar. */
     isolation: isolate;
   }
 
+  /* Same look as in PdfPageViewer. The boxes can stick out of the page. */
+  .pdfViewer .page {
+    border-radius: var(--pdf-page-radius);
+    box-shadow: var(--pdf-page-shadow);
+
+    > .canvasWrapper {
+      border-radius: inherit;
+    }
+
+    /*
+      Being drawn for the first time: same grey rectangle as in
+      PdfPageViewer, in place of the spinner of pdf.js. A page drawn again
+      (zoom) keeps its image meanwhile.
+    */
+    &.loading::after {
+      background: none;
+    }
+
+    &.loading:not(:has(canvas)) {
+      background: var(--c--contextuals--background--surface--primary);
+      animation: pdf-skeleton-pulse 1.5s ease-in-out infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+
   /*
-    The tools in the middle, "Done" on the right. On a narrow screen, the
-    tools move left to make room for it, then it goes below them.
+    Over the pages, which do not move when the editor opens.
+    The tools in the middle, "Cancel" and "Done" on the right. On a narrow
+    screen, the tools move left to make room for them, then lose their names.
   */
   &__toolbar {
     position: absolute;
@@ -66,28 +100,42 @@
     background: var(--c--contextuals--border--surface--primary);
   }
 
-  &__done {
-    /* Floats like the tools: same corners, same shadow. */
-    --c--components--button--border-radius: 8px;
-    --c--components--button--border-radius--focus: 8px;
+  &__actions {
     grid-column: 3;
     justify-self: end;
-    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+    display: flex;
+    gap: var(--c--globals--spacings--xs);
+
+    /* They float like the tools: same corners, same shadow. */
+    > button {
+      --c--components--button--border-radius: 8px;
+      --c--components--button--border-radius--focus: 8px;
+      box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    /* See-through by default: the pages would show behind it. */
+    > .pdf-editor__cancel {
+      border-color: var(--c--contextuals--border--surface--primary);
+      background-color: var(--c--contextuals--background--surface--primary);
+
+      &:hover {
+        background-color: color-mix(
+          in srgb,
+          var(--c--contextuals--background--semantic--neutral--secondary),
+          var(--c--contextuals--background--surface--primary) 70%
+        );
+      }
+    }
   }
 
-  @media (max-width: 480px) {
-    &__toolbar {
-      grid-template-columns: 1fr;
-    }
-
-    &__tools,
-    &__done {
-      grid-column: 1;
-      justify-self: center;
-    }
-
-    &__viewer {
-      padding-top: 104px;
+  /* Only their icons are seen: screen readers still read the names. */
+  @media (max-width: 440px) {
+    &__tool-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 }
