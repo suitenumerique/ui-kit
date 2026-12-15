@@ -141,6 +141,8 @@ import { Button } from ":/cunningham";
  * | `hideCloseButton` | `boolean?` | Remove the header and inaccessible-folder close buttons |
  * | `pdfWorkerSrc` | `string?` | Override the `pdf.worker.mjs` URL passed to `pdfjs-dist` |
  * | `pdfAssetsUrl` | `string?` | Base URL where the `pdfjs-dist` `wasm/`, `standard_fonts/` and `cmaps/` folders are served (defaults to `/`) |
+ * | `savedSignatures` | `SavedSignature[]?` | Signatures offered in the PDF editor: `id`, `label` (read by screen readers) and `src` (dark ink on a transparent background: SVG, PNG, WebP, GIF or AVIF) |
+ * | `onHideSignature` | `(id: string) => void` | Shows a trash button on each signature. The app takes it off `savedSignatures`, and decides whether to delete it for good |
  *
  * ## Keyboard shortcuts
  *
@@ -262,6 +264,15 @@ const meta: Meta<typeof FilePreview> = {
       description:
         "Base URL where the `pdfjs-dist` `wasm/`, `standard_fonts/` and `cmaps/` folders are served",
       control: "text",
+    },
+    savedSignatures: {
+      description: "Signatures offered in the PDF editor",
+      control: false,
+    },
+    onHideSignature: {
+      description:
+        "Shows a trash button on each signature; the app takes it off `savedSignatures`",
+      control: false,
     },
   },
   tags: ["autodocs"],

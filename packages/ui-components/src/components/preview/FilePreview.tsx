@@ -1,4 +1,10 @@
-import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import React, {
+  startTransition,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   Button,
   ButtonProps,
@@ -11,6 +17,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Download,
+  Edit,
   Info,
   More,
   Print,
@@ -19,7 +26,7 @@ import {
 import { DropdownMenu } from ":/components/dropdown-menu";
 import { useCustomTranslations } from ":/hooks/useCustomTranslations";
 
-import { FilePreviewType } from "./types";
+import { FilePreviewType, SavedSignature } from "./types";
 import {
   getMimeCategory,
   MimeCategory,
@@ -35,37 +42,14 @@ import { NoAccessPreview } from "./viewers/no-access/NoAccessPreview";
 import { NotSupportedPreview } from "./viewers/not-supported/NotSupportedPreview";
 import { WopiOpenInEditor } from "./viewers/wopi/WopiOpenInEditor";
 import { OPEN_DELAY } from "./viewers/pdf-preview/pdfConsts";
-import { OutdatedBrowserPreview } from "./viewers/pdf-preview/OutdatedBrowserPreview";
+import { lazyPdf } from "./viewers/pdf-preview/lazyPdf";
 import { MenuItemAction } from ":/components/menu";
 import { ToastProvider } from ":/components/toast/ToastProvider";
 
 // Lazy-load PDF rendering — react-pdf + pdfjs-dist + react-virtualized weigh
-// over a megabyte gzipped, and most previews aren't PDFs. We narrow the
-// fallback to module-resolution errors only (consumer didn't install the
-// optional peer deps). Any other error must surface so we can diagnose it
-// instead of being masked as "outdated browser".
-const isMissingPeerDepError = (err: unknown): boolean => {
-  if (!(err instanceof Error)) return false;
-  const msg = err.message;
-  return (
-    /Failed to (fetch|resolve) (dynamically imported )?module/i.test(msg) ||
-    /Cannot find (module|package)/i.test(msg) ||
-    /Importing a module script failed/i.test(msg)
-  );
-};
-
-const PreviewPdf = lazy(() =>
-  import("./viewers/pdf-preview/PdfPreview")
-    .then((mod) => ({ default: mod.PdfPreview }))
-    .catch((err) => {
-      if (isMissingPeerDepError(err)) {
-        return {
-          default:
-            OutdatedBrowserPreview as unknown as typeof import("./viewers/pdf-preview/PdfPreview").PdfPreview,
-        };
-      }
-      throw err;
-    }),
+// over a megabyte gzipped, and most previews aren't PDFs.
+const PreviewPdf = lazyPdf(() =>
+  import("./viewers/pdf-preview/PdfPreview").then((mod) => mod.PdfPreview),
 );
 
 export type { FilePreviewType } from "./types";
@@ -90,6 +74,10 @@ interface FilePreviewProps {
   hideCloseButton?: boolean;
   pdfWorkerSrc?: string;
   pdfAssetsUrl?: string;
+  /** Signatures offered by the PDF editor. */
+  savedSignatures?: SavedSignature[];
+  /** The consuming app takes the signature off `savedSignatures`. */
+  onHideSignature?: (id: string) => void;
   onOpenInEditor?: (file: FilePreviewType) => void;
   /**
    * Called when the user requests access to a denied folder. Return a Promise:
@@ -116,6 +104,8 @@ export const FilePreview = ({
   hideCloseButton,
   pdfWorkerSrc,
   pdfAssetsUrl,
+  savedSignatures,
+  onHideSignature,
   onOpenInEditor,
   onRequestAccess,
 }: FilePreviewProps) => {
@@ -125,7 +115,9 @@ export const FilePreview = ({
   const [classNames, setClassNames] = useState<string[]>([]);
   const [pdfThumbnailSidebarOpen, setPdfThumbnailSidebarOpen] = useState(false);
   const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
+  const [pdfEditionMode, setPdfEditionMode] = useState(false);
   const [fileAccessRequestedIds, setFileAccessRequestedIds] = useState(new Set<string>());
+
 
   const data: FilePreviewData[] = useMemo(() => {
     return files?.map((file) => ({
@@ -138,8 +130,11 @@ export const FilePreview = ({
   const currentFile: FilePreviewData | undefined =
     currentIndex > -1 ? data[currentIndex] : undefined;
 
-  const canGoNext = currentIndex < data.length - 1;
-  const canGoPrevious = currentIndex > 0;
+  // Going to another file would lose the annotations: not while editing.
+  const isEditingPdf =
+    pdfEditionMode && currentFile?.category === MimeCategory.PDF;
+  const canGoNext = !isEditingPdf && currentIndex < data.length - 1;
+  const canGoPrevious = !isEditingPdf && currentIndex > 0;
 
   const goToNext = () => {
     if (canGoNext) setCurrentIndex(currentIndex + 1);
@@ -282,6 +277,10 @@ export const FilePreview = ({
               onThumbailSidebarOpen={(isOpen) => {
                 setPdfThumbnailSidebarOpen(isOpen);
               }}
+              editionMode={pdfEditionMode}
+              onEditionEnd={() => setPdfEditionMode(false)}
+              savedSignatures={savedSignatures}
+              onHideSignature={onHideSignature}
             />
           </Suspense>
         );
@@ -340,6 +339,9 @@ export const FilePreview = ({
   }, [currentFile]);
 
   useEffect(() => {
+    // The arrow keys move the annotations, or the cursor in their text.
+    if (isEditingPdf) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
@@ -357,7 +359,7 @@ export const FilePreview = ({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [currentIndex, data.length, currentFile?.category]);
+  }, [currentIndex, data.length, currentFile?.category, isEditingPdf]);
 
   useEffect(() => {
     if (!isOpen || !currentFile) return;
@@ -386,6 +388,20 @@ export const FilePreview = ({
           aria-pressed={isSidebarOpen}
           icon={<Info aria-hidden />}
         />
+        {(currentFile?.category === MimeCategory.PDF) &&
+         (<Button
+          variant="tertiary"
+          icon={<Edit aria-hidden />}
+          aria-label={t("components.filePreview.actions.edit")}
+          aria-pressed={pdfEditionMode}
+          // A transition keeps the pages on screen while the code of the
+          // editor loads, instead of a skeleton.
+          onClick={() =>
+            startTransition(() => setPdfEditionMode((mode) => !mode))
+          }
+
+          />)
+        }
         {(currentFile?.category === MimeCategory.PDF ||
           currentFile?.category === MimeCategory.IMAGE) && (
           <DropdownMenu
@@ -480,11 +496,18 @@ export const FilePreview = ({
           <div className="file-preview__content">
             <div className="file-preview__main">
               {renderViewer()}
-              <FilePreviewPreviousButton
-                onClick={goToPrevious}
-                disabled={!canGoPrevious}
-              />
-              <FilePreviewNextButton onClick={goToNext} disabled={!canGoNext} />
+              {!isEditingPdf && (
+                <>
+                  <FilePreviewPreviousButton
+                    onClick={goToPrevious}
+                    disabled={!canGoPrevious}
+                  />
+                  <FilePreviewNextButton
+                    onClick={goToNext}
+                    disabled={!canGoNext}
+                  />
+                </>
+              )}
             </div>
 
             <div

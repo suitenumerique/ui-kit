@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CunninghamProvider } from "../../src/components/provider/Provider";
 import { FilePreview } from "../../src/components/preview/FilePreview";
-import type { FilePreviewType } from "../../src/components/preview/types";
+import type {
+  FilePreviewType,
+  SavedSignature,
+} from "../../src/components/preview/types";
 import { MenuItemAction } from ":/index";
 
 // Playwright CT bridges function props as one-way dispatchers whose return
@@ -25,6 +28,8 @@ interface TestFilePreviewProps {
   currentLocale?: string;
   customHeaderActionsMode?: CustomHeaderActionsMode;
   extraMenuOptions?: MenuItemAction[];
+  savedSignatures?: SavedSignature[];
+  onHideSignature?: (id: string) => void;
 }
 
 export const TestFilePreview = ({
@@ -40,6 +45,8 @@ export const TestFilePreview = ({
   currentLocale = "en-US",
   customHeaderActionsMode,
   extraMenuOptions,
+  savedSignatures,
+  onHideSignature,
 }: TestFilePreviewProps) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -93,6 +100,8 @@ export const TestFilePreview = ({
           hideCloseButton={hideCloseButton}
           customHeaderActions={customHeaderActions}
           headerActionsMenuOptions={headerActionsMenuOptions}
+          savedSignatures={savedSignatures}
+          onHideSignature={onHideSignature}
         />
       </CunninghamProvider>
     </QueryClientProvider>

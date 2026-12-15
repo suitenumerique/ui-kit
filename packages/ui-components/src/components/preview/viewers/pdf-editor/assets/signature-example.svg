@@ -1,0 +1,9 @@
+<!-- Temporary stand-in for the example photo of the Figma mockup. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="108" viewBox="0 0 216 108" fill="none">
+  <rect width="216" height="108" fill="#FBFAF7"/>
+  <g transform="translate(22 18)" stroke="#3B2F33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 60 C 14 50, 24 20, 22 12 C 20 6, 12 10, 12 25 C 12 40, 14 58, 24 60 C 30 61, 34 50, 40 46 C 34 44, 28 50, 30 56 C 32 62, 40 58, 42 48 C 42 54, 44 60, 50 58 C 54 56, 56 50, 60 46 C 62 52, 64 58, 58 60 C 56 60, 54 58, 56 57 C 60 59, 64 56, 68 50 C 68 56, 70 60, 74 58 C 78 56, 80 50, 82 46 C 82 52, 82 58, 88 58 C 92 58, 94 52, 96 46 C 96 52, 96 58, 102 58 C 106 58, 108 54, 112 48 C 114 36, 118 20, 118 14 C 116 26, 114 44, 116 54 C 118 60, 124 58, 128 52 C 134 52, 142 48, 140 44 C 138 40, 130 44, 132 52 C 134 60, 144 60, 156 54"/>
+    <path d="M98 38 l1 1"/>
+    <path d="M106 28 C 120 26, 136 25, 160 22"/>
+  </g>
+</svg>

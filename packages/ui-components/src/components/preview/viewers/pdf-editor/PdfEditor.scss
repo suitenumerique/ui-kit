@@ -1,0 +1,477 @@
+/*
+  Styles of the PDF editor, in four parts:
+  1. The layout: the pages, under a floating toolbar.
+  2. The annotations being edited: the boxes pdf.js puts on the pages. Not
+     the saved annotations, which pdf.js draws from the PDF file.
+  3. The signature window (SignatureWindow.tsx), where the photo is
+     uploaded: no annotation there.
+  4. The menu of the Signature tool (SignatureMenu.tsx).
+*/
+
+/* ---------- 1. Layout ---------- */
+
+/* In place of PdfPageViewer, whose class it also has. */
+.pdf-editor {
+  position: relative;
+
+  /*
+    Same space around the pages as in PdfPageViewer: PAGE_GAP (pdfConsts.tsx)
+    at 100 %. Never size the pages here: pdf.js computes it from the zoom.
+  */
+  --page-margin: calc(16px * var(--pdf-editor-zoom)) auto 0;
+  --page-border: none;
+  --pdfViewer-padding-bottom: calc(16px * var(--pdf-editor-zoom));
+
+  /* pdf.js scrolls this element, and requires it to be absolute. */
+  &__viewer {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    /* Keeps the selected box (z-index: 100000 in pdf.js) behind the toolbar. */
+    isolation: isolate;
+  }
+
+  /* Same look as in PdfPageViewer. The boxes can stick out of the page. */
+  .pdfViewer .page {
+    border-radius: var(--pdf-page-radius);
+    box-shadow: var(--pdf-page-shadow);
+
+    > .canvasWrapper {
+      border-radius: inherit;
+    }
+
+    /*
+      Being drawn for the first time: same grey rectangle as in
+      PdfPageViewer, in place of the spinner of pdf.js. A page drawn again
+      (zoom) keeps its image meanwhile.
+    */
+    &.loading::after {
+      background: none;
+    }
+
+    &.loading:not(:has(canvas)) {
+      background: var(--c--contextuals--background--surface--primary);
+      animation: pdf-skeleton-pulse 1.5s ease-in-out infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+
+  /*
+    Over the pages, which do not move when the editor opens.
+    The tools in the middle, "Cancel" and "Done" on the right. On a narrow
+    screen, the tools move left to make room for them, then lose their names.
+  */
+  &__toolbar {
+    position: absolute;
+    top: var(--c--globals--spacings--xs);
+    left: var(--c--globals--spacings--base);
+    right: var(--c--globals--spacings--base);
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--c--globals--spacings--3xs);
+    /* The pages take the clicks around the buttons. */
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+  }
+
+  &__tools {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--c--globals--spacings--3xs);
+    padding: var(--c--globals--spacings--3xs);
+    border: 1px solid var(--c--contextuals--border--surface--primary);
+    border-radius: 8px;
+    background: var(--c--contextuals--background--surface--primary);
+    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  &__tools-separator {
+    width: 1px;
+    height: 20px;
+    background: var(--c--contextuals--border--surface--primary);
+  }
+
+  &__actions {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    gap: var(--c--globals--spacings--xs);
+
+    /* They float like the tools: same corners, same shadow. */
+    > button {
+      --c--components--button--border-radius: 8px;
+      --c--components--button--border-radius--focus: 8px;
+      box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    /* See-through by default: the pages would show behind it. */
+    > .pdf-editor__cancel {
+      border-color: var(--c--contextuals--border--surface--primary);
+      background-color: var(--c--contextuals--background--surface--primary);
+
+      &:hover {
+        background-color: color-mix(
+          in srgb,
+          var(--c--contextuals--background--semantic--neutral--secondary),
+          var(--c--contextuals--background--surface--primary) 70%
+        );
+      }
+    }
+  }
+
+  /* Only their icons are seen: screen readers still read the names. */
+  @media (max-width: 440px) {
+    &__tool-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+/* ---------- 2. Annotations being edited ---------- */
+
+/*
+  Icon of a button in pdf.js's bar, whose buttons are not React elements.
+  Inlined: Vite does not find the files a nested SCSS file points to.
+*/
+@mixin icon($path) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='#{$path}'/%3E%3C/svg%3E");
+}
+
+/*
+  pdf.js styles these boxes in pdf_viewer.css, which loads after this file:
+  our selectors must be more specific than its own (5 classes at most).
+  Only what frames the content changes, not the text or the signature
+  itself. Never set --outline-width or --freetext-padding: pdf.js reads
+  them to place the saved annotations.
+
+  The colours of the boxes are the same in every theme, as the pages are
+  always white. They are see-through: the box of a signature is over its
+  ink, and any box over the content of the PDF.
+*/
+.pdf-editor
+  .annotationEditorLayer
+  :is(.freeTextEditor, .signatureEditor, .stampEditor)[data-editor-rotation] {
+  /*
+    Not saved yet: grey. The line is an outline, as pdf.js's border must
+    keep its 2 px: that border stays, transparent.
+  */
+  border-color: transparent;
+  border-radius: 4px;
+  outline: 1px solid var(--c--globals--colors--gray-200);
+  outline-offset: -1px;
+  background: var(--c--globals--colors--black-100);
+
+  /* Second line of pdf.js, inside the first. */
+  &::before {
+    display: none;
+  }
+
+  /* Already in the PDF, and not changed (see annotationBoxes.ts). */
+  &.pdf-editor__saved-annotation {
+    outline-color: transparent;
+    background: none;
+  }
+
+  &:hover {
+    outline-color: var(--c--globals--colors--brand-300);
+  }
+
+  &.selectedEditor {
+    border-color: transparent;
+    outline: 2px solid var(--c--globals--colors--brand-550);
+    outline-offset: -2px;
+    background: color-mix(
+      in srgb,
+      var(--c--globals--colors--brand-550) 7%,
+      transparent
+    );
+  }
+
+  /* Handles at the corners of a signature, centred on the line. */
+  &.selectedEditor > .resizers > .resizer {
+    --resizer-size: 10px;
+    --resizer-shift: calc(var(--resizer-size) / -2 - 1px);
+
+    box-sizing: border-box;
+    border: 2px solid var(--c--globals--colors--brand-550);
+    border-radius: 2px;
+    background: var(--c--globals--colors--gray-000);
+  }
+
+  /*
+    Bar under the selected box. Its place is the middle of the bottom side
+    as seen on screen, whichever side of the box that is once the pages are
+    turned (see the rotations below).
+  */
+  &.selectedEditor > .editToolbar {
+    --bar-gap: 6px;
+    --editor-toolbar-height: 28px;
+    --editor-toolbar-padding: 4px;
+    --editor-toolbar-bg-color: var(
+      --c--contextuals--background--surface--primary
+    );
+    --editor-toolbar-fg-color: var(
+      --c--contextuals--content--semantic--neutral--tertiary
+    );
+    --editor-toolbar-border-color: var(
+      --c--contextuals--border--surface--primary
+    );
+    --editor-toolbar-hover-bg-color: var(
+      --c--contextuals--background--semantic--contextual--primary-hover
+    );
+    --editor-toolbar-hover-fg-color: var(
+      --c--contextuals--content--semantic--neutral--primary
+    );
+    --editor-toolbar-focus-outline-color: var(
+      --c--contextuals--border--semantic--brand--primary
+    );
+    --editor-toolbar-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+
+    inset: auto;
+    top: calc(100% + var(--bar-gap));
+    left: 50%;
+    width: max-content;
+    translate: -50% 0;
+    transform-origin: 50% 0;
+    border-radius: 8px;
+  }
+
+  > .editToolbar > .buttons {
+    gap: 4px;
+
+    > .divider {
+      height: 20px;
+      margin: 0;
+    }
+
+    > button:is(.delete, .pdf-editor__text-size) {
+      width: var(--editor-toolbar-height);
+
+      &:is(:hover, :focus-visible) {
+        border-radius: 4px;
+      }
+
+      &::before {
+        content: "";
+        display: block;
+        width: 100%;
+        height: 100%;
+        mask-position: center;
+        mask-size: 16px;
+        mask-repeat: no-repeat;
+        background-color: var(--editor-toolbar-fg-color);
+      }
+
+      &:hover::before {
+        background-color: var(--editor-toolbar-hover-fg-color);
+      }
+    }
+
+    > .delete {
+      --editor-toolbar-fg-color: var(
+        --c--contextuals--content--semantic--error--tertiary
+      );
+      --editor-toolbar-hover-fg-color: var(--editor-toolbar-fg-color);
+    }
+
+    /* The paths of the kit's Trash, Minus and Plus icons. */
+    > .delete::before {
+      @include icon(
+        "M10 10a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0v-6a1 1 0 0 1 1-1M14 10a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0v-6a1 1 0 0 1 1-1 M14 1a3 3 0 0 1 3 3v1h4a1 1 0 1 1 0 2h-1v13a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7H3a1 1 0 0 1 0-2h4V4a3 3 0 0 1 3-3zM6 20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7H6zm4-17a1 1 0 0 0-1 1v1h6V4a1 1 0 0 0-1-1z"
+      );
+    }
+
+    > .pdf-editor__text-size--smaller::before {
+      @include icon(
+        "M5.405 13.023a.94.94 0 0 1-.49-.137 1.2 1.2 0 0 1-.373-.372.97.97 0 0 1-.146-.518q0-.273.146-.51.145-.236.373-.372a.94.94 0 0 1 .49-.137h13.19q.263 0 .49.137a1 1 0 0 1 .373.372.96.96 0 0 1 .146.51.97.97 0 0 1-.146.518q-.135.226-.373.372a.94.94 0 0 1-.49.137z"
+      );
+    }
+
+    > .pdf-editor__text-size--larger::before {
+      @include icon(
+        "M12 4a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2h-6v6a1 1 0 1 1-2 0v-6H5a1 1 0 1 1 0-2h6V5a1 1 0 0 1 1-1"
+      );
+    }
+  }
+
+  /*
+    Signatures only have the delete button. The others pdf.js puts in their
+    bar edit the description, which is set by code (see signatureManager.ts).
+  */
+  &:is(.signatureEditor, .stampEditor)
+    > .editToolbar
+    > .buttons
+    > :not(.delete) {
+    display: none;
+  }
+}
+
+/*
+  Pages turned after an annotation was added: its box turns with them, and
+  shows its bottom on another side. Its bar goes to the side now at the
+  bottom, and turns back to stay readable.
+*/
+@each $turn,
+  $left,
+  $top
+    in (
+      (90, calc(100% + var(--bar-gap)), 50%),
+      (180, 50%, calc(0px - var(--bar-gap))),
+      (270, calc(0px - var(--bar-gap)), 50%)
+    )
+{
+  @each $page in (0, 90, 180, 270) {
+    .pdf-editor
+      .annotationEditorLayer[data-main-rotation="#{$page}"]
+      :is(
+        .freeTextEditor,
+        .signatureEditor,
+        .stampEditor
+      )[data-editor-rotation="#{($turn - $page + 360) % 360}"].selectedEditor
+      > .editToolbar {
+      left: $left;
+      top: $top;
+      rotate: #{360 - $turn}deg;
+    }
+  }
+}
+
+/* ---------- 3. Signature window ---------- */
+
+/* Not inside .pdf-editor: the window is shown elsewhere in the page. */
+.pdf-editor-signature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--c--globals--spacings--md);
+  /* Space under the window's subtitle. */
+  padding-top: var(--c--globals--spacings--md);
+
+  /* Example photo, with its advice on the right (below on phones). */
+  &__example {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--c--globals--spacings--base);
+  }
+
+  &__example-image {
+    display: block;
+    width: 216px;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--c--contextuals--border--surface--primary);
+    border-radius: var(--c--globals--spacings--3xs);
+  }
+
+  &__example-text {
+    flex: 1 1 200px;
+    margin: 0;
+    font-size: var(--c--globals--font--sizes--sm);
+    color: var(--c--contextuals--content--semantic--neutral--tertiary);
+  }
+
+  /*
+    Same height for the drop zone, processing and preview, so the window
+    does not jump. c__file-uploader__dropzone is FileUploader's inner zone
+    (144 px by default): this rule depends on that class name.
+  */
+  &__uploader .c__file-uploader__dropzone,
+  &__box {
+    min-height: 200px;
+  }
+
+  /* Frame of the processing and preview states. */
+  &__box {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--c--globals--spacings--xs);
+    padding: var(--c--globals--spacings--base);
+    border: 1px solid var(--c--contextuals--border--surface--primary);
+    border-radius: var(--c--globals--spacings--3xs);
+  }
+
+  /* "Processing your signature…" */
+  &__status {
+    margin: 0;
+    color: var(--c--contextuals--content--semantic--neutral--secondary);
+  }
+
+  /* Preview of the converted signature. */
+  &__preview {
+    width: 100%;
+    height: 72px;
+    fill: var(--c--contextuals--content--semantic--neutral--primary);
+  }
+}
+
+/* ---------- 4. Signature menu ---------- */
+
+/* The frame and "New signature" come from DropdownMenu's classes. */
+.pdf-editor-signature-menu {
+  --signature-height: 72px;
+
+  width: 264px;
+
+  /* Scrolls past three and a half signatures: the cut one shows there are more. */
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: calc(3.5 * var(--signature-height));
+    border-bottom: 1px solid var(--c--contextuals--border--surface--primary);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    height: var(--signature-height);
+    padding-right: var(--c--globals--spacings--xs);
+
+    &:hover,
+    &:focus-within {
+      background: var(
+        --c--contextuals--background--semantic--contextual--primary
+      );
+    }
+  }
+
+  &__signature {
+    flex: 1;
+    height: 100%;
+    padding: var(--c--globals--spacings--xs) var(--c--globals--spacings--base);
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  &__ink {
+    display: block;
+    width: 160px;
+    height: 100%;
+    mask: left / contain no-repeat;
+    background: var(--c--contextuals--content--semantic--neutral--primary);
+  }
+
+  /* Shown on the row in use only, or always on touch screens (no hover). */
+  @media (hover: hover) {
+    &__row:not(:hover, :focus-within) &__hide {
+      opacity: 0;
+    }
+  }
+}

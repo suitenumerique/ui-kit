@@ -6,7 +6,12 @@
   overflow: hidden;
   position: relative;
 
-  * {
+  // Look of the pages, the same when reading and editing (PdfEditor.scss).
+  --pdf-page-radius: 4px;
+  --pdf-page-shadow: 0 3.649px 14.597px 0 rgba(0, 0, 0, 0.1);
+
+  // Not the pages of the editor: pdf.js computes their sizes without it.
+  :where(:not(.pdfViewer *)) {
     box-sizing: border-box;
   }
 
@@ -52,10 +57,19 @@
     box-sizing: border-box;
   }
 
+  // After the pages, so over them, but under the toolbar of the editor (see
+  // previousPages.ts).
+  &__previous-pages {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
   &__page-skeleton {
-    border-radius: 4px;
+    border-radius: var(--pdf-page-radius);
     background: var(--c--contextuals--background--surface--primary);
-    box-shadow: 0 3.649px 14.597px 0 rgba(0, 0, 0, 0.1);
+    box-shadow: var(--pdf-page-shadow);
     animation: pdf-skeleton-pulse 1.5s ease-in-out infinite;
     max-width: 800px;
     width: 100%;
@@ -172,9 +186,9 @@
 
   &__container .react-pdf__Page,
   &__page-wrapper .react-pdf__Page {
-    border-radius: 4px;
+    border-radius: var(--pdf-page-radius);
     overflow: hidden;
-    box-shadow: 0 3.649px 14.597px 0 rgba(0, 0, 0, 0.1);
+    box-shadow: var(--pdf-page-shadow);
   }
 
   &__zoom-controls {
