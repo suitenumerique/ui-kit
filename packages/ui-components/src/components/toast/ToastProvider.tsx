@@ -261,15 +261,20 @@ export const ToastProvider = ({
         };
         live.current.set(id, next);
 
+        // React Aria can't update a toast: when its lifetime changes, e.g. a
+        // timed info becomes a persistent error, we fix the timer ourselves.
         const after = timeoutOf(next);
         if (duration !== undefined || after !== timeoutOf(current)) {
           const queued = queue.visibleToasts.find(
             (entry) => entry.key === keys.current.get(id),
           );
           if (queued?.timer && after !== undefined) {
+            // Still timed: restart the timer with the new duration.
             queued.timer.reset(after);
           } else if (queued?.timer || after !== undefined) {
-            // The queue sets a timer up only when a toast is added.
+            // Timed to persistent or the reverse: the queue only sets a timer
+            // when a toast is added, so add it again and close the old entry.
+            // The content stays, it is stored by `id`.
             const previous = keys.current.get(id);
             enqueue(id);
             if (previous !== undefined) {
