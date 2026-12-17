@@ -32,10 +32,3 @@
 .c__date-picker.c__date-picker--invalid .c__date-picker__wrapper * {
   color: var(--c--contextuals--border--semantic--error--secondary);
 }
-
-/**
- * Toast
-*/
-.c__toast__container {
-  z-index: 10000;
-}

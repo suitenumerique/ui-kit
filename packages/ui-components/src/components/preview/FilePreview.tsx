@@ -199,7 +199,7 @@ export const FilePreview = ({
         ? { ...currentFile, requestAccessState: "requested" as const }
         : currentFile;
       return (
-        <ToastProvider>
+        <ToastProvider position="bottom-center">
           <NoAccessPreview
             key={currentFile.id}
             file={fileWithAccessState}

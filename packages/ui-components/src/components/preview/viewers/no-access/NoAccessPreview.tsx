@@ -38,7 +38,6 @@ export const NoAccessPreview = ({
       toast(
         t("components.filePreview.folderAccessDenied.requestError"),
         VariantType.ERROR,
-        { position: "bottom-center" },
       );
     } finally {
       setIsSending(false);
