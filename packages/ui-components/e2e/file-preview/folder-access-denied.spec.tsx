@@ -350,7 +350,7 @@ test("Two denied folders keep independent request statuses across navigation", a
 });
 
 const errorToast = (page: Page) =>
-  page.locator(".c__toast__container").getByText(
+  page.locator(".c__toast__region").getByText(
     "An unexpected error occurred while requesting access. Please try again later.",
     { exact: true },
   );
