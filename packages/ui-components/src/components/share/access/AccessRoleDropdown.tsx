@@ -82,7 +82,7 @@ export const AccessRoleDropdown = ({
       <Button
         className="c__access-role-dropdown"
         data-testid="access-role-dropdown-button"
-        size="nano"
+        size="small"
         color="neutral"
         variant="tertiary"
         icon={

@@ -112,11 +112,11 @@ describe("<Alert/>", () => {
     );
     expect(screen.getByRole("button", { name: "Primary" })).toHaveClass(
       "c__notification__action",
-      "c__button--small",
+      "c__button--medium",
     );
     expect(screen.getByRole("button", { name: "Tertiary" })).toHaveClass(
       "c__notification__action",
-      "c__button--small",
+      "c__button--medium",
     );
   });
   it("renders actions given as a list of descriptors", async () => {

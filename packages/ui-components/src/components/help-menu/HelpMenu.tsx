@@ -217,7 +217,7 @@ export const HelpMenu = ({
             className="c__help-menu__trigger"
             color="neutral"
             variant="tertiary"
-            size="small"
+            size="medium"
             icon={<QuestionMark />}
             onClick={() => setIsOpen(!isOpen)}
             aria-label={t("components.helpMenu.ariaLabel")}

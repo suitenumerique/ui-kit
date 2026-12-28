@@ -69,8 +69,8 @@ export const ShareMembersActions = ({
       <Button
         variant="tertiary"
         color="neutral"
-        size="small"
-        icon={<More size={IconSize.SMALL} />}
+        size="medium"
+        icon={<More />}
         onClick={() => menu.setIsOpen(!menu.isOpen)}
         aria-label={t("components.share.actions.label")}
       />

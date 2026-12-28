@@ -187,7 +187,7 @@ export const ShareLinkSettings = ({
           >
             <Button
               variant="tertiary"
-              size="nano"
+              size="small"
               icon={getIcon(selectedLinkReach)}
               iconPosition="left"
               data-testid="share-link-reach-dropdown-button"
@@ -251,7 +251,7 @@ export const ShareLinkSettings = ({
                   linkRoleDropdown.setIsOpen(!linkRoleDropdown.isOpen);
                 }
               }}
-              size="nano"
+              size="small"
             >
               {linkRoleLabel}
             </Button>

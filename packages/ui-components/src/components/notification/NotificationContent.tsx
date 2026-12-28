@@ -85,7 +85,7 @@ export const NotificationActions = (props: NotificationActionsProps) => {
               type="button"
               color={type}
               variant="tertiary"
-              size="small"
+              size="medium"
               className="c__notification__action"
               onClick={(event) => {
                 event.stopPropagation();
@@ -103,7 +103,7 @@ export const NotificationActions = (props: NotificationActionsProps) => {
           {...tertiaryProps}
           color={type}
           variant="tertiary"
-          size="small"
+          size="medium"
           className={classNames(
             "c__notification__action",
             "c__notification__action--tertiary",
@@ -119,7 +119,7 @@ export const NotificationActions = (props: NotificationActionsProps) => {
           {...primaryProps}
           color={type}
           variant="tertiary"
-          size="small"
+          size="medium"
           className={classNames(
             "c__notification__action",
             "c__notification__action--primary",
@@ -135,7 +135,7 @@ export const NotificationActions = (props: NotificationActionsProps) => {
         <Button
           color={type}
           variant="tertiary"
-          size="small"
+          size="medium"
           className="c__notification__action c__notification__action--close"
           icon={<span className="material-icons">close</span>}
           aria-label={closeLabel}

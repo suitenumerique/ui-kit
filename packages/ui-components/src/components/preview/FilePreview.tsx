@@ -449,10 +449,10 @@ export const FilePreview = ({
                 {!hideCloseButton && (
                   <Button
                     variant="tertiary"
-                    size="small"
+                    size="medium"
                     onClick={onClose}
                     aria-label={t("components.filePreview.actions.close")}
-                    icon={<XMark size={IconSize.SMALL} aria-hidden />}
+                    icon={<XMark aria-hidden />}
                   />
                 )}
 
@@ -506,10 +506,10 @@ const FilePreviewNextButton = (props: Partial<ButtonProps>) => {
       <Button
         aria-label={t("components.filePreview.actions.next")}
         {...props}
-        icon={<ArrowRight size={IconSize.SMALL} aria-hidden />}
+        icon={<ArrowRight aria-hidden />}
         color="brand"
         variant="tertiary"
-        size="small"
+        size="medium"
       />
     </div>
   );
@@ -522,10 +522,10 @@ const FilePreviewPreviousButton = (props: Partial<ButtonProps>) => {
       <Button
         aria-label={t("components.filePreview.actions.previous")}
         {...props}
-        icon={<ArrowLeft size={IconSize.SMALL} aria-hidden />}
+        icon={<ArrowLeft aria-hidden />}
         color="brand"
         variant="tertiary"
-        size="small"
+        size="medium"
       />
     </div>
   );

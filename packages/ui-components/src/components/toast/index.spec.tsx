@@ -75,7 +75,7 @@ describe("<Toast />", () => {
     expect(toast).toHaveTextContent("Toast content");
     // Toast has a button.
     const $button = within(toast).getByRole("button", { name: "Action" });
-    expect($button).toHaveClass("c__button--small");
+    expect($button).toHaveClass("c__button--medium");
 
     // Button is not clicked yet.
     expect(flag).toBe(false);
@@ -202,11 +202,11 @@ describe("<Toast />", () => {
     const toast = await screen.findByRole("status");
     expect(within(toast).getByRole("button", { name: "Primary" })).toHaveClass(
       "c__notification__action",
-      "c__button--small",
+      "c__button--medium",
     );
     expect(within(toast).getByRole("button", { name: "Tertiary" })).toHaveClass(
       "c__notification__action",
-      "c__button--small",
+      "c__button--medium",
     );
   });
 

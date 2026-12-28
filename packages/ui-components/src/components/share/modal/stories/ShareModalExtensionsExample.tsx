@@ -121,7 +121,7 @@ export const ShareModalExtensionsExample = () => {
       membersTitle={(m) => `Team (${m.length})`}
       renderAccessRightExtras={(access) => (
         <Button
-          size="small"
+          size="medium"
           variant={assignedIds.has(access.id) ? "tertiary" : "secondary"}
           color={assignedIds.has(access.id) ? "error" : undefined}
           onClick={() => toggleAssign(access.id)}

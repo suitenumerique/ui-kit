@@ -98,10 +98,10 @@ export const SmartScroller = ({
         // the arrows are hidden from the a11y tree and the tab order.
         aria-hidden="true"
         tabIndex={-1}
-        icon={<ArrowLeft size={IconSize.SMALL} />}
+        icon={<ArrowLeft />}
         color="neutral"
         variant="bordered"
-        size="small"
+        size="medium"
       />
 
       <div className="c__smart-scroller__viewport" ref={viewportRef}>
@@ -124,10 +124,10 @@ export const SmartScroller = ({
         onClick={() => scrollByRatio(1)}
         aria-hidden="true"
         tabIndex={-1}
-        icon={<ArrowRight size={IconSize.SMALL} />}
+        icon={<ArrowRight />}
         color="neutral"
         variant="bordered"
-        size="small"
+        size="medium"
       />
     </div>
   );

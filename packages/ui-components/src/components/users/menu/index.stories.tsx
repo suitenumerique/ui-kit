@@ -45,7 +45,7 @@ export const Default: Story = {
     settingsCTA: () => {
       alert("Go to account settings");
     },
-    actions: <LanguagePicker languages={languages} size="nano" compact />,
+    actions: <LanguagePicker languages={languages} size="small" compact />,
     termOfServiceUrl,
     logout: () => {
       alert("You have been logged out!");
@@ -72,7 +72,7 @@ export const RefreshedExample: Story = {
     logout: () => {
       alert("You have been logged out!");
     },
-    actions: <LanguagePicker languages={languages} size="nano" compact />,
+    actions: <LanguagePicker languages={languages} size="small" compact />,
     termOfServiceUrl,
   },
 };
@@ -95,7 +95,7 @@ export const WithOnlyFooterAction: Story = {
       email: "john.doe@example.com",
     },
     actions: (
-      <LanguagePicker languages={languages} size="nano" fullWidth compact />
+      <LanguagePicker languages={languages} size="small" fullWidth compact />
     ),
   },
 };
@@ -148,7 +148,7 @@ export const WithLotOfSettings: Story = {
       alert("Go to account settings");
     },
     actions: (
-      <LanguagePicker languages={languages} size="nano" fullWidth compact />
+      <LanguagePicker languages={languages} size="small" fullWidth compact />
     ),
     termOfServiceUrl,
   },

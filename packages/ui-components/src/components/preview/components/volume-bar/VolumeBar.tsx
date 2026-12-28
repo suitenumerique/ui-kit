@@ -56,7 +56,7 @@ export const VolumeBar = ({
         color="neutral"
         onClick={toggleMute}
         className="suite-volume-bar__btn-mute"
-        size="small"
+        size="medium"
         aria-label={t(
           isMuted
             ? "components.filePreview.actions.unmute"

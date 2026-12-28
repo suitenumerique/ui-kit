@@ -111,7 +111,7 @@ export const Pagination = ({
           onClick={onPreviousClick}
           disabled={!canPrevious}
           icon={<span className="material-icons">navigate_before</span>}
-          size="small"
+          size="medium"
         />
         {pageList.map((_page, index) => (
           <Fragment key={_page}>
@@ -127,7 +127,7 @@ export const Pagination = ({
                 aria-label={t("components.pagination.current_page_aria", {
                   page: _page,
                 })}
-                size="small"
+                size="medium"
               >
                 {_page}
               </Button>
@@ -139,7 +139,7 @@ export const Pagination = ({
                   page: _page,
                 })}
                 onClick={() => onPageChange(_page)}
-                size="small"
+                size="medium"
               >
                 {_page}
               </Button>
@@ -153,7 +153,7 @@ export const Pagination = ({
           onClick={onNextClick}
           disabled={!canNext}
           icon={<span className="material-icons">navigate_next</span>}
-          size="small"
+          size="medium"
         />
       </div>
       {displayGoto && (

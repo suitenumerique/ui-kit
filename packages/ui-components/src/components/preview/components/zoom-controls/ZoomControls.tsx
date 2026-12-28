@@ -19,7 +19,7 @@ export const ZoomControls = ({
       <Button
         variant="tertiary"
         color="neutral"
-        size="small"
+        size="medium"
         onClick={zoomOut}
         aria-label={t("components.filePreview.actions.zoomOut")}
         icon={<ZoomMinus aria-hidden />}
@@ -27,7 +27,7 @@ export const ZoomControls = ({
       <Button
         variant="tertiary"
         color="neutral"
-        size="small"
+        size="medium"
         onClick={resetView}
         aria-label={t("components.filePreview.actions.zoomReset")}
         icon={<Zoom1 aria-hidden />}
@@ -35,7 +35,7 @@ export const ZoomControls = ({
       <Button
         variant="tertiary"
         color="neutral"
-        size="small"
+        size="medium"
         onClick={zoomIn}
         aria-label={t("components.filePreview.actions.zoomIn")}
         icon={<ZoomPlus aria-hidden />}

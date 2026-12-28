@@ -130,7 +130,7 @@ export const SelectMonoAux = ({
             <Button
               variant="tertiary"
               color="neutral"
-              size="nano"
+              size="small"
               aria-label={t("components.forms.select.clear_button_aria_label")}
               className="c__select__inner__actions__clear"
               onClick={(e) => {
@@ -151,7 +151,7 @@ export const SelectMonoAux = ({
         <Button
           variant="tertiary"
           color="neutral"
-          size="nano"
+          size="small"
           className="c__select__inner__actions__open"
           icon={
             <span

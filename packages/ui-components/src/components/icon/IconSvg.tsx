@@ -15,6 +15,11 @@ export const IconSvg = (
   } else {
     size = 24;
   }
+  // Lets a container, such as a button, size an icon that has no size.
+  const isAutoSize =
+    props.size === undefined &&
+    props.width === undefined &&
+    props.height === undefined;
 
   return (
     <svg
@@ -23,6 +28,7 @@ export const IconSvg = (
       viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      data-auto-size={isAutoSize || undefined}
       {...props}
     >
       {props.children}

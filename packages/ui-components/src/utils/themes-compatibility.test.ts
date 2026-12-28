@@ -17,7 +17,8 @@ describe("UI Kit theme compatibility", () => {
       string,
       Record<string, Record<string, unknown>>
     >;
-    expect(defaultTheme.components.button["medium-height"]).toBe("40px");
+    expect(defaultTheme.components.button["large-height"]).toBe("40px");
+    expect(defaultTheme.components.modal["width-small"]).toBe("342px");
     expect(defaultTheme.components.alert).toBeDefined();
     expect(defaultTheme.components["resize-handle"]["hover--color"]).toBe(
       "ref(contextuals.border.surface.primary)",

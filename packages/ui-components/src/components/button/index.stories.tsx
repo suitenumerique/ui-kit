@@ -162,10 +162,18 @@ const BrandBorderedDisabled: Story = {
   },
 };
 
+export const Large: Story = {
+  args: {
+    children: "Primary",
+    variant: "primary",
+  },
+};
+
 export const Medium: Story = {
   args: {
     children: "Primary",
     variant: "primary",
+    size: "medium",
   },
 };
 
@@ -174,14 +182,6 @@ export const Small: Story = {
     children: "Primary",
     variant: "primary",
     size: "small",
-  },
-};
-
-export const Nano: Story = {
-  args: {
-    children: "Primary",
-    variant: "primary",
-    size: "nano",
   },
 };
 

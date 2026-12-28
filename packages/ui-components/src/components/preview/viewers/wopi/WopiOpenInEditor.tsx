@@ -24,7 +24,7 @@ export const WopiOpenInEditor = ({
       description={t("components.filePreview.wopi.openInEditorDescription")}
       action={
         <Button
-          icon={<ExternalLink size={IconSize.SMALL} aria-hidden />}
+          icon={<ExternalLink aria-hidden />}
           onClick={() => onOpenInEditor(file)}
         >
           {t("components.filePreview.wopi.openInEditor")}

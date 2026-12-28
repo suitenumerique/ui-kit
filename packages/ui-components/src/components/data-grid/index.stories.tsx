@@ -115,7 +115,7 @@ export const ClientSideWithoutPagination = () => {
           renderCell: () => (
             <Button
               variant="tertiary"
-              size="small"
+              size="medium"
               icon={<span className="material-icons">delete</span>}
             />
           ),
@@ -258,7 +258,7 @@ export const FullServerSide = () => {
             <Button
               color="neutral"
               variant="tertiary"
-              size="small"
+              size="medium"
               icon={<span className="material-icons">delete</span>}
             />
           ),
@@ -288,7 +288,7 @@ export const DataListOnly = () => {
           id: "actions",
           renderCell: () => {
             return (
-              <Button size="small" variant="secondary">
+              <Button size="medium" variant="secondary">
                 Do it
               </Button>
             );
@@ -331,7 +331,7 @@ export const WithColumnWidth = () => {
           renderCell: () => (
             <Button
               variant="tertiary"
-              size="small"
+              size="medium"
               icon={<span className="material-icons">delete</span>}
             />
           ),

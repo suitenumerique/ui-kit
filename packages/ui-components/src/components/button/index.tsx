@@ -12,7 +12,10 @@ type DomProps = ButtonHTMLAttributes<HTMLButtonElement> &
 export type ButtonElement = HTMLButtonElement & HTMLAnchorElement;
 export type ButtonProps = Omit<DomProps, "color"> &
   RefAttributes<ButtonElement> & {
-    size?: "medium" | "small" | "nano";
+    /**
+     * Height of the button: `large` is 40px, `medium` 28px and `small` 24px.
+     */
+    size?: "large" | "medium" | "small";
     color?:
       | "brand"
       | "neutral"
@@ -31,7 +34,7 @@ export type ButtonProps = Omit<DomProps, "color"> &
 export const Button = ({
   children,
   variant = "primary",
-  size = "medium",
+  size = "large",
   iconPosition = "left",
   color = "brand",
   icon,

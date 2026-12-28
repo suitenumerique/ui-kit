@@ -249,7 +249,7 @@ const DatePickerAux = ({
                 )}
                 color="neutral"
                 variant="tertiary"
-                size="small"
+                size="medium"
                 className="c__date-picker__wrapper__toggle"
                 icon={
                   <span className="material-icons icon">calendar_today</span>
@@ -266,7 +266,7 @@ const DatePickerAux = ({
               })}
               color="neutral"
               variant="tertiary"
-              size="nano"
+              size="small"
               icon={<span className="material-icons">close</span>}
               onClick={onClear}
               onKeyDown={(e) => {

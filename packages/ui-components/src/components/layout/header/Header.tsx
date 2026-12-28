@@ -24,7 +24,7 @@ export const Header = ({
     <header className="c__header">
       <div className="c__header__toggle-menu">
         <Button
-          size="medium"
+          size="large"
           onClick={onTogglePanel}
           aria-label={isPanelOpen ? t("Close the menu") : t("Open the menu")}
           variant="tertiary"

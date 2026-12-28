@@ -14,7 +14,7 @@ export const ShowMoreButton = ({ show, onShowMore }: ShowMoreButtonProps) => {
     <div className="c__share-modal__show-more-button">
       <Button
         variant="tertiary"
-        size="small"
+        size="medium"
         icon={<span className="material-icons">arrow_downward</span>}
         onClick={onShowMore}
       >

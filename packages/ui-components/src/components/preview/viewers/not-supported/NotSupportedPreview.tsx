@@ -43,7 +43,7 @@ export const NotSupportedPreview = ({
           <Button
             variant="secondary"
             color="neutral"
-            icon={<Download size={IconSize.SMALL} aria-hidden />}
+            icon={<Download aria-hidden />}
             onClick={handleDownload}
           >
             {t("components.filePreview.suspicious.download")}

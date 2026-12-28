@@ -91,7 +91,7 @@ const UserMenuContent = ({
                     variant="tertiary"
                     target="_blank"
                     href={termOfServiceUrl}
-                    size="nano"
+                    size="small"
                     color="neutral"
                   >
                     {t("components.userMenu.term_of_service")}
@@ -129,7 +129,7 @@ const UserMenuMobile = ({ ...props }: UserMenuMobileProps) => {
             aria-label={t("components.userMenu.close")}
             color="neutral"
             icon={<XMark aria-hidden="true" />}
-            size="small"
+            size="medium"
           />
 
           <UserMenuContent {...props} />

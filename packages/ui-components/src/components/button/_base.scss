@@ -1,25 +1,24 @@
 @mixin button-variant($context) {
   white-space: nowrap;
+
   &:hover,
-    &:focus-visible {
-      border-radius: var(--c--components--button--border-radius--focus);
-    }
+  &:focus-visible {
+    border-radius: var(--c--components--button--border-radius--focus);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c--contextuals--border--semantic--#{$context}--primary);
+    outline-offset: 2px;
+  }
 
   &--primary {
     background-color: var(--c--contextuals--background--semantic--#{$context}--primary);
     color: var(--c--contextuals--content--semantic--#{$context}--on-#{$context});
 
-    &:focus-visible {
-      box-shadow:
-        0 0 0 1px #fff,
-        0 0 0 4px var(--c--contextuals--border--semantic--#{$context}--primary);
-    }
-    &:hover,
-    &:focus-visible {
+    &:hover {
       background-color: var(
         --c--contextuals--background--semantic--#{$context}--primary-hover
       );
-
     }
 
     &:disabled,
@@ -33,13 +32,7 @@
     background-color: var(--c--contextuals--background--semantic--#{$context}--secondary);
     color: var(--c--contextuals--content--semantic--#{$context}--secondary);
 
-    &:focus-visible {
-      box-shadow:
-        0 0 0 1px #fff,
-        0 0 0 4px var(--c--contextuals--border--semantic--#{$context}--primary);
-    }
-    &:hover,
-    &:focus-visible {
+    &:hover {
       background-color: var(
         --c--contextuals--background--semantic--#{$context}--secondary-hover
       );
@@ -56,13 +49,7 @@
     background-color: transparent;
     color: var(--c--contextuals--content--semantic--#{$context}--tertiary);
 
-    &:focus-visible {
-      box-shadow:
-        0 0 0 1px #fff,
-        0 0 0 4px var(--c--contextuals--border--semantic--#{$context}--primary);
-    }
-    &:hover,
-    &:focus-visible {
+    &:hover {
       background-color: var(--c--contextuals--background--semantic--contextual--primary);
     }
 
@@ -78,13 +65,7 @@
     background-color: transparent;
     color: var(--c--contextuals--content--semantic--#{$context}--tertiary);
 
-    &:focus-visible {
-      box-shadow:
-        0 0 0 1px #fff,
-        0 0 0 4px var(--c--contextuals--border--semantic--#{$context}--primary);
-    }
-    &:hover,
-    &:focus-visible {
+    &:hover {
       background-color: var(--c--contextuals--background--semantic--contextual--primary);
     }
 
@@ -94,6 +75,20 @@
       color: var(--c--contextuals--content--semantic--disabled--primary);
       border-color: var(--c--contextuals--border--semantic--disabled--primary);
     }
+  }
+}
+
+// The paddings leave out the 1px border, which Figma counts in them.
+@mixin button-size($size, $label-padding, $icon-padding, $gap) {
+  --c__button--label-padding: #{$label-padding};
+  --c__button--icon-padding: #{$icon-padding};
+  --c__button--gap: #{$gap};
+  --c__button--icon-size: var(--c--components--button--#{$size}-icon-font-size);
+  height: var(--c--components--button--#{$size}-height);
+  font-size: var(--c--components--button--#{$size}-font-size);
+
+  &.c__button--icon-only {
+    width: var(--c--components--button--#{$size}-height);
   }
 }
 
@@ -119,57 +114,32 @@
     align-items: center;
   }
 
+  .c__button__icon,
+  .c__button__icon * {
+    font-size: var(--c__button--icon-size);
+  }
+
+  // The kit's SVG icons follow the button too, unless they have their own size.
+  .c__button__icon svg[data-auto-size] {
+    width: 1em;
+    height: 1em;
+  }
+
   &--full-width {
     width: 100%;
     justify-content: center;
   }
 
+  &--large {
+    @include button-size("large", $label-padding: 15px, $icon-padding: 8px, $gap: 7px);
+  }
+
   &--medium {
-    height: var(--c--components--button--medium-height);
-    font-size: var(--c--components--button--medium-font-size);
-    --c__button--label-padding: var(--c--globals--spacings--s);
-    --c__button--icon-padding: var(--c--globals--spacings--t);
-
-    &.c__button--icon-only {
-      width: var(--c--components--button--medium-height);
-    }
-
-    .c__button__icon,
-    .c__button__icon * {
-      font-size: var(--c--components--button--medium-icon-font-size);
-    }
+    @include button-size("medium", $label-padding: 9px, $icon-padding: 4px, $gap: 5px);
   }
 
   &--small {
-    height: var(--c--components--button--small-height);
-    font-size: var(--c--components--button--small-font-size);
-    --c__button--label-padding: 0.75rem;
-    --c__button--icon-padding: 0.5rem;
-
-    &.c__button--icon-only {
-      width: var(--c--components--button--small-height);
-    }
-
-    .c__button__icon,
-    .c__button__icon * {
-      font-size: var(--c--components--button--small-icon-font-size);
-    }
-  }
-
-  &--nano {
-    height: var(--c--components--button--nano-height);
-    font-size: var(--c--components--button--nano-font-size);
-    --c__button--label-padding: 0.5rem;
-    --c__button--icon-padding: 0.25rem;
-
-    &.c__button--icon-only {
-      width: var(--c--components--button--nano-height);
-    }
-
-    .c__button__icon,
-    .c__button__icon * {
-      font-size: var(--c--components--button--nano-icon-font-size);
-    }
+    @include button-size("small", $label-padding: 8px, $icon-padding: 4px, $gap: 4px);
   }
 
   &--icon-only {
@@ -179,7 +149,7 @@
 
   &--with-icon--left,
   &--with-icon--right {
-    gap: var(--c--globals--spacings--xxxs);
+    gap: var(--c__button--gap);
   }
 
   &--with-icon--left {

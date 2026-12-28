@@ -70,7 +70,7 @@ export const HeaderBanner = ({
       {onClose && (
         <Button
           type="button"
-          size="nano"
+          size="small"
           color={color}
           className="c__header-banner__close"
           icon={<XMark size="small" />}
@@ -99,7 +99,7 @@ const HeaderBannerCTA = ({
   return (
     <Button
       type={href ? undefined : "button"}
-      size="nano"
+      size="small"
       color={color}
       href={href}
       icon={icon ?? (href ? <ExternalLink size="small" /> : undefined)}

@@ -118,7 +118,7 @@ const SimulatedUploader = (props: FileUploaderProps) => {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <Button size="small" variant="secondary" onClick={resetSimulation}>
+      <Button size="medium" variant="secondary" onClick={resetSimulation}>
         Restart simulation
       </Button>
       <FileUploader

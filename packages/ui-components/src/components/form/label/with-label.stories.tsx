@@ -37,7 +37,7 @@ const Template: StoryFn<typeof WithLabel> = (args) => {
             </span>
           }
           variant="tertiary"
-          size="small"
+          size="medium"
           iconPosition="right"
           onClick={() => setOpen(true)}
         >

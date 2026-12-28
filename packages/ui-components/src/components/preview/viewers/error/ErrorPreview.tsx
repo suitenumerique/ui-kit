@@ -29,7 +29,7 @@ export const ErrorPreview = ({ file, onDownload }: ErrorPreviewProps) => {
         onDownload && (
           <Button
             variant="bordered"
-            icon={<Download size={IconSize.SMALL} aria-hidden />}
+            icon={<Download aria-hidden />}
             onClick={handleDownload}
           >
             {t("components.filePreview.unsupported.download")}

@@ -89,7 +89,7 @@ export const CustomLabelChildren: Story = {
       <Tooltip content="Storage is shared across your organization">
         <Button
           icon={<Info size={IconSize.SMALL} />}
-          size="nano"
+          size="small"
           color="neutral"
           variant="tertiary"
         />
@@ -120,7 +120,7 @@ export const LockedCustomContent: Story = {
       <Tooltip content="Storage is shared across your organization">
         <Button
           icon={<Info size={IconSize.SMALL} />}
-          size="nano"
+          size="small"
           color="neutral"
           variant="tertiary"
         />
