@@ -338,6 +338,18 @@ export type {
 } from "./components/header-banner";
 
 export {
+  MentionFile,
+  MentionUser,
+} from "./components/mention";
+
+export type {
+  MentionElement,
+  MentionFileProps,
+  MentionFileType,
+  MentionUserProps,
+} from "./components/mention";
+
+export {
   Icon,
   IconSize,
   IconSvg,

@@ -368,6 +368,10 @@
       "region": "Mededeling",
       "close": "Sluit",
       "newWindow": "(opent in een nieuw venster)"
+    },
+    "mention": {
+      "noAccess": "Geen toegang",
+      "notFound": "Verwijderd of niet gevonden"
     }
   }
 }

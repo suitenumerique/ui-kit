@@ -368,6 +368,10 @@
       "region": "Hinweis",
       "close": "Schließen",
       "newWindow": "(öffnet in einem neuen Fenster)"
+    },
+    "mention": {
+      "noAccess": "Kein Zugriff",
+      "notFound": "Gelöscht oder nicht gefunden"
     }
   }
 }

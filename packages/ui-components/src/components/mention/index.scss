@@ -1,0 +1,126 @@
+.c__mention {
+  // How far the hover background goes beyond the mention.
+  --c__mention--overflow-block: 2px;
+
+  position: relative;
+  // Keeps the hover background behind the mention, but above the page.
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 2px 0 0;
+  border: none;
+  border-radius: 2px;
+  background: none;
+  color: var(--c--contextuals--content--semantic--neutral--primary);
+  font-family: var(--c--globals--font--families--base);
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+
+  &__icon {
+    display: flex;
+    flex-shrink: 0;
+
+    // Fits the icons of the kit that have no size of their own.
+    svg[data-auto-size] {
+      width: 18px;
+      height: 18px;
+    }
+
+    .material-icons {
+      font-size: 18px;
+    }
+
+    .c__avatar {
+      width: 18px;
+      height: 18px;
+      font-size: 8px;
+      letter-spacing: -0.28px;
+    }
+  }
+
+  &__label {
+    // Aligns the mention with the text around it, rather than its icon.
+    align-self: baseline;
+    box-sizing: border-box;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:is(a, button) {
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset-block: calc(-1 * var(--c__mention--overflow-block));
+      inset-inline: -3px -2px;
+      border-radius: 4px;
+    }
+
+    &:hover::before {
+      background-color: var(--c--contextuals--background--semantic--overlay--primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c--contextuals--border--semantic--brand--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &--file {
+    height: 24px;
+    gap: 4px;
+    font-size: 16px;
+    line-height: 24px;
+
+    .c__mention__label {
+      // Shorter than the line, to draw the underline right below the letters.
+      height: 23px;
+      border-bottom: 1px solid var(--c--contextuals--border--semantic--neutral--tertiary);
+    }
+  }
+
+  &--doc .c__mention__icon {
+    color: var(--c--contextuals--content--semantic--info--tertiary);
+  }
+
+  &--grist .c__mention__icon {
+    color: var(--c--contextuals--content--palette--green--secondary);
+  }
+
+  &--folder .c__mention__icon {
+    color: var(--c--contextuals--content--palette--gray--secondary);
+  }
+
+  &--block .c__mention__icon {
+    color: var(--c--contextuals--content--semantic--neutral--tertiary);
+  }
+
+  &--unavailable {
+    color: var(--c--contextuals--content--semantic--neutral--tertiary);
+
+    .c__mention__label {
+      border-bottom-color: transparent;
+    }
+  }
+
+  &--user {
+    --c__mention--overflow-block: 3px;
+
+    height: 18px;
+    gap: 3px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  &--direct {
+    color: var(--c--contextuals--content--semantic--error--tertiary);
+  }
+}

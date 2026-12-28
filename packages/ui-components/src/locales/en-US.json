@@ -368,6 +368,10 @@
       "region": "Announcement",
       "close": "Close",
       "newWindow": "(opens in a new window)"
+    },
+    "mention": {
+      "noAccess": "No access",
+      "notFound": "Removed or not found"
     }
   }
 }

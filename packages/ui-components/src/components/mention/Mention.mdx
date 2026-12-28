@@ -1,0 +1,72 @@
+import { Canvas, Meta } from "@storybook/blocks";
+import * as FileStories from "./mention-file.stories";
+import * as UserStories from "./mention-user.stories";
+
+<Meta title="Components/Mention/Docs" />
+
+# Mention
+
+A mention points to a file or to a person within a text. It keeps the line
+height of a 16px / 24px paragraph, and ends with an ellipsis when it is wider
+than its container.
+
+## MentionFile
+
+`type` sets the icon: `doc`, `grist`, `folder`, or `block` for a part of a
+document. → [Read the docs](?path=/docs/components-mention-file--docs)
+
+<Canvas of={FileStories.InText} />
+
+Set `status` to `no-access` or `not-found` when the current user cannot open
+what is mentioned. The component then writes a translated text instead of the
+label, so that the title of a file is not given to a user who cannot read it. The
+`href`, `onClick`, `title`, `aria-label` and `download` props are ignored too.
+
+```tsx
+<MentionFile type="doc" label={doc.title} href={doc.url} />
+<MentionFile type="doc" status="no-access" />
+```
+
+Give an `icon` for the other kinds of files, or for a document that has its own
+emoji. `type` is then optional.
+
+<Canvas of={FileStories.CustomIcon} />
+
+## MentionUser
+
+Shows the picture given with `avatarSrc`, or the initials. `isDirect` highlights
+a mention of the current user.
+→ [Read the docs](?path=/docs/components-mention-user--docs)
+
+<Canvas of={UserStories.InText} />
+
+```tsx
+<MentionUser
+  fullName={user.full_name}
+  avatarSrc={user.picture}
+  isDirect={user.id === currentUser.id}
+/>
+```
+
+`icon` replaces the avatar too. With `null`, the name is shown alone:
+
+<Canvas of={UserStories.WithoutAvatar} />
+
+## Custom icons
+
+`icon` accepts any content that is valid in a paragraph. The icons of the kit
+without a `size`, the material icons and `UserAvatar` are 18px wide there: give
+the same size to anything else, such as an image. It is hidden from assistive
+technologies, so the label has to be enough to understand the mention.
+
+## Interactions
+
+Both components are a link with `href`, a button with `onClick` alone, and plain
+text without hover style otherwise. They accept the attributes of these elements
+and a `ref`, for instance to open a tooltip or a menu from the mention:
+
+```tsx
+const ref = useRef<MentionElement>(null);
+
+<MentionUser ref={ref} fullName={user.full_name} onClick={openMenu} />;
+```
