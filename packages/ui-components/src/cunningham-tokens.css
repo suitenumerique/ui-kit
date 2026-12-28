@@ -514,17 +514,28 @@
 	--c--contextuals--content--semantic--error--on-error: var(--c--globals--colors--error-050);
 	--c--contextuals--content--semantic--disabled--primary: var(--c--globals--colors--gray-300);
 	--c--contextuals--content--semantic--disabled--secondary: var(--c--globals--colors--white-500);
-	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-500);
-	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-500);
-	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-500);
-	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-500);
-	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-500);
-	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-500);
-	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-500);
-	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-500);
-	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-500);
-	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-500);
-	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-500);
+	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-750);
+	--c--contextuals--content--palette--brand--secondary: var(--c--globals--colors--brand-500);
+	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-750);
+	--c--contextuals--content--palette--red--secondary: var(--c--globals--colors--red-500);
+	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-750);
+	--c--contextuals--content--palette--orange--secondary: var(--c--globals--colors--orange-500);
+	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-750);
+	--c--contextuals--content--palette--brown--secondary: var(--c--globals--colors--brown-500);
+	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-750);
+	--c--contextuals--content--palette--yellow--secondary: var(--c--globals--colors--yellow-500);
+	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-750);
+	--c--contextuals--content--palette--green--secondary: var(--c--globals--colors--green-500);
+	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-750);
+	--c--contextuals--content--palette--blue-1--secondary: var(--c--globals--colors--blue-1-500);
+	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-750);
+	--c--contextuals--content--palette--blue-2--secondary: var(--c--globals--colors--blue-2-500);
+	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-750);
+	--c--contextuals--content--palette--purple--secondary: var(--c--globals--colors--purple-500);
+	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-750);
+	--c--contextuals--content--palette--pink--secondary: var(--c--globals--colors--pink-500);
+	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-750);
+	--c--contextuals--content--palette--gray--secondary: var(--c--globals--colors--gray-500);
 	--c--contextuals--border--surface--primary: var(--c--globals--colors--gray-100);
 	--c--contextuals--border--semantic--contextual--primary: var(--c--globals--colors--white-200);
 	--c--contextuals--border--semantic--overlay--primary: var(--c--globals--colors--white-200);
@@ -1306,17 +1317,28 @@
 	--c--contextuals--content--semantic--error--on-error: var(--c--globals--colors--error-050);
 	--c--contextuals--content--semantic--disabled--primary: var(--c--globals--colors--gray-600);
 	--c--contextuals--content--semantic--disabled--secondary: var(--c--globals--colors--black-300);
-	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-500);
-	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-500);
-	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-500);
-	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-500);
-	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-500);
-	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-500);
-	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-500);
-	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-500);
-	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-500);
-	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-500);
-	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-500);
+	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-050);
+	--c--contextuals--content--palette--brand--secondary: var(--c--globals--colors--brand-500);
+	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-050);
+	--c--contextuals--content--palette--red--secondary: var(--c--globals--colors--red-500);
+	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-050);
+	--c--contextuals--content--palette--orange--secondary: var(--c--globals--colors--orange-500);
+	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-050);
+	--c--contextuals--content--palette--brown--secondary: var(--c--globals--colors--brown-500);
+	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-050);
+	--c--contextuals--content--palette--yellow--secondary: var(--c--globals--colors--yellow-500);
+	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-050);
+	--c--contextuals--content--palette--green--secondary: var(--c--globals--colors--green-500);
+	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-050);
+	--c--contextuals--content--palette--blue-1--secondary: var(--c--globals--colors--blue-1-500);
+	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-050);
+	--c--contextuals--content--palette--blue-2--secondary: var(--c--globals--colors--blue-2-500);
+	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-050);
+	--c--contextuals--content--palette--purple--secondary: var(--c--globals--colors--purple-500);
+	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-050);
+	--c--contextuals--content--palette--pink--secondary: var(--c--globals--colors--pink-500);
+	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-050);
+	--c--contextuals--content--palette--gray--secondary: var(--c--globals--colors--gray-500);
 	--c--contextuals--border--surface--primary: var(--c--globals--colors--gray-750);
 	--c--contextuals--border--semantic--contextual--primary: var(--c--globals--colors--black-200);
 	--c--contextuals--border--semantic--overlay--primary: var(--c--globals--colors--black-200);
@@ -2073,17 +2095,28 @@
 	--c--contextuals--content--semantic--error--on-error: var(--c--globals--colors--error-050);
 	--c--contextuals--content--semantic--disabled--primary: var(--c--globals--colors--gray-300);
 	--c--contextuals--content--semantic--disabled--secondary: var(--c--globals--colors--white-500);
-	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-500);
-	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-500);
-	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-500);
-	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-500);
-	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-500);
-	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-500);
-	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-500);
-	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-500);
-	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-500);
-	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-500);
-	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-500);
+	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-750);
+	--c--contextuals--content--palette--brand--secondary: var(--c--globals--colors--brand-500);
+	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-750);
+	--c--contextuals--content--palette--red--secondary: var(--c--globals--colors--red-500);
+	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-750);
+	--c--contextuals--content--palette--orange--secondary: var(--c--globals--colors--orange-500);
+	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-750);
+	--c--contextuals--content--palette--brown--secondary: var(--c--globals--colors--brown-500);
+	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-750);
+	--c--contextuals--content--palette--yellow--secondary: var(--c--globals--colors--yellow-500);
+	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-750);
+	--c--contextuals--content--palette--green--secondary: var(--c--globals--colors--green-500);
+	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-750);
+	--c--contextuals--content--palette--blue-1--secondary: var(--c--globals--colors--blue-1-500);
+	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-750);
+	--c--contextuals--content--palette--blue-2--secondary: var(--c--globals--colors--blue-2-500);
+	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-750);
+	--c--contextuals--content--palette--purple--secondary: var(--c--globals--colors--purple-500);
+	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-750);
+	--c--contextuals--content--palette--pink--secondary: var(--c--globals--colors--pink-500);
+	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-750);
+	--c--contextuals--content--palette--gray--secondary: var(--c--globals--colors--gray-500);
 	--c--contextuals--border--surface--primary: var(--c--globals--colors--gray-100);
 	--c--contextuals--border--semantic--contextual--primary: var(--c--globals--colors--white-200);
 	--c--contextuals--border--semantic--overlay--primary: var(--c--globals--colors--white-200);
@@ -2840,17 +2873,28 @@
 	--c--contextuals--content--semantic--error--on-error: var(--c--globals--colors--error-050);
 	--c--contextuals--content--semantic--disabled--primary: var(--c--globals--colors--gray-600);
 	--c--contextuals--content--semantic--disabled--secondary: var(--c--globals--colors--black-300);
-	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-500);
-	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-500);
-	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-500);
-	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-500);
-	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-500);
-	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-500);
-	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-500);
-	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-500);
-	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-500);
-	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-500);
-	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-500);
+	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-050);
+	--c--contextuals--content--palette--brand--secondary: var(--c--globals--colors--brand-500);
+	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-050);
+	--c--contextuals--content--palette--red--secondary: var(--c--globals--colors--red-500);
+	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-050);
+	--c--contextuals--content--palette--orange--secondary: var(--c--globals--colors--orange-500);
+	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-050);
+	--c--contextuals--content--palette--brown--secondary: var(--c--globals--colors--brown-500);
+	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-050);
+	--c--contextuals--content--palette--yellow--secondary: var(--c--globals--colors--yellow-500);
+	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-050);
+	--c--contextuals--content--palette--green--secondary: var(--c--globals--colors--green-500);
+	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-050);
+	--c--contextuals--content--palette--blue-1--secondary: var(--c--globals--colors--blue-1-500);
+	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-050);
+	--c--contextuals--content--palette--blue-2--secondary: var(--c--globals--colors--blue-2-500);
+	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-050);
+	--c--contextuals--content--palette--purple--secondary: var(--c--globals--colors--purple-500);
+	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-050);
+	--c--contextuals--content--palette--pink--secondary: var(--c--globals--colors--pink-500);
+	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-050);
+	--c--contextuals--content--palette--gray--secondary: var(--c--globals--colors--gray-500);
 	--c--contextuals--border--surface--primary: var(--c--globals--colors--gray-750);
 	--c--contextuals--border--semantic--contextual--primary: var(--c--globals--colors--black-200);
 	--c--contextuals--border--semantic--overlay--primary: var(--c--globals--colors--black-200);
@@ -3610,17 +3654,28 @@
 	--c--contextuals--content--semantic--error--on-error: var(--c--globals--colors--error-050);
 	--c--contextuals--content--semantic--disabled--primary: var(--c--globals--colors--gray-300);
 	--c--contextuals--content--semantic--disabled--secondary: var(--c--globals--colors--white-500);
-	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-500);
-	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-500);
-	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-500);
-	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-500);
-	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-500);
-	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-500);
-	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-500);
-	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-500);
-	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-500);
-	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-500);
-	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-500);
+	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-750);
+	--c--contextuals--content--palette--brand--secondary: var(--c--globals--colors--brand-500);
+	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-750);
+	--c--contextuals--content--palette--red--secondary: var(--c--globals--colors--red-500);
+	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-750);
+	--c--contextuals--content--palette--orange--secondary: var(--c--globals--colors--orange-500);
+	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-750);
+	--c--contextuals--content--palette--brown--secondary: var(--c--globals--colors--brown-500);
+	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-750);
+	--c--contextuals--content--palette--yellow--secondary: var(--c--globals--colors--yellow-500);
+	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-750);
+	--c--contextuals--content--palette--green--secondary: var(--c--globals--colors--green-500);
+	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-750);
+	--c--contextuals--content--palette--blue-1--secondary: var(--c--globals--colors--blue-1-500);
+	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-750);
+	--c--contextuals--content--palette--blue-2--secondary: var(--c--globals--colors--blue-2-500);
+	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-750);
+	--c--contextuals--content--palette--purple--secondary: var(--c--globals--colors--purple-500);
+	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-750);
+	--c--contextuals--content--palette--pink--secondary: var(--c--globals--colors--pink-500);
+	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-750);
+	--c--contextuals--content--palette--gray--secondary: var(--c--globals--colors--gray-500);
 	--c--contextuals--border--surface--primary: var(--c--globals--colors--gray-100);
 	--c--contextuals--border--semantic--contextual--primary: var(--c--globals--colors--white-200);
 	--c--contextuals--border--semantic--overlay--primary: var(--c--globals--colors--white-200);
@@ -4380,17 +4435,28 @@
 	--c--contextuals--content--semantic--error--on-error: var(--c--globals--colors--error-050);
 	--c--contextuals--content--semantic--disabled--primary: var(--c--globals--colors--gray-600);
 	--c--contextuals--content--semantic--disabled--secondary: var(--c--globals--colors--black-300);
-	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-500);
-	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-500);
-	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-500);
-	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-500);
-	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-500);
-	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-500);
-	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-500);
-	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-500);
-	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-500);
-	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-500);
-	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-500);
+	--c--contextuals--content--palette--brand--primary: var(--c--globals--colors--brand-050);
+	--c--contextuals--content--palette--brand--secondary: var(--c--globals--colors--brand-500);
+	--c--contextuals--content--palette--red--primary: var(--c--globals--colors--red-050);
+	--c--contextuals--content--palette--red--secondary: var(--c--globals--colors--red-500);
+	--c--contextuals--content--palette--orange--primary: var(--c--globals--colors--orange-050);
+	--c--contextuals--content--palette--orange--secondary: var(--c--globals--colors--orange-500);
+	--c--contextuals--content--palette--brown--primary: var(--c--globals--colors--brown-050);
+	--c--contextuals--content--palette--brown--secondary: var(--c--globals--colors--brown-500);
+	--c--contextuals--content--palette--yellow--primary: var(--c--globals--colors--yellow-050);
+	--c--contextuals--content--palette--yellow--secondary: var(--c--globals--colors--yellow-500);
+	--c--contextuals--content--palette--green--primary: var(--c--globals--colors--green-050);
+	--c--contextuals--content--palette--green--secondary: var(--c--globals--colors--green-500);
+	--c--contextuals--content--palette--blue-1--primary: var(--c--globals--colors--blue-1-050);
+	--c--contextuals--content--palette--blue-1--secondary: var(--c--globals--colors--blue-1-500);
+	--c--contextuals--content--palette--blue-2--primary: var(--c--globals--colors--blue-2-050);
+	--c--contextuals--content--palette--blue-2--secondary: var(--c--globals--colors--blue-2-500);
+	--c--contextuals--content--palette--purple--primary: var(--c--globals--colors--purple-050);
+	--c--contextuals--content--palette--purple--secondary: var(--c--globals--colors--purple-500);
+	--c--contextuals--content--palette--pink--primary: var(--c--globals--colors--pink-050);
+	--c--contextuals--content--palette--pink--secondary: var(--c--globals--colors--pink-500);
+	--c--contextuals--content--palette--gray--primary: var(--c--globals--colors--gray-050);
+	--c--contextuals--content--palette--gray--secondary: var(--c--globals--colors--gray-500);
 	--c--contextuals--border--surface--primary: var(--c--globals--colors--gray-750);
 	--c--contextuals--border--semantic--contextual--primary: var(--c--globals--colors--black-200);
 	--c--contextuals--border--semantic--overlay--primary: var(--c--globals--colors--black-200);
@@ -5622,13 +5688,24 @@
 .clr-content-semantic-disabled-primary { color: var(--c--contextuals--content--semantic--disabled--primary); }
 .clr-content-semantic-disabled-secondary { color: var(--c--contextuals--content--semantic--disabled--secondary); }
 .clr-content-palette-brand-primary { color: var(--c--contextuals--content--palette--brand--primary); }
+.clr-content-palette-brand-secondary { color: var(--c--contextuals--content--palette--brand--secondary); }
 .clr-content-palette-red-primary { color: var(--c--contextuals--content--palette--red--primary); }
+.clr-content-palette-red-secondary { color: var(--c--contextuals--content--palette--red--secondary); }
 .clr-content-palette-orange-primary { color: var(--c--contextuals--content--palette--orange--primary); }
+.clr-content-palette-orange-secondary { color: var(--c--contextuals--content--palette--orange--secondary); }
 .clr-content-palette-brown-primary { color: var(--c--contextuals--content--palette--brown--primary); }
+.clr-content-palette-brown-secondary { color: var(--c--contextuals--content--palette--brown--secondary); }
 .clr-content-palette-yellow-primary { color: var(--c--contextuals--content--palette--yellow--primary); }
+.clr-content-palette-yellow-secondary { color: var(--c--contextuals--content--palette--yellow--secondary); }
 .clr-content-palette-green-primary { color: var(--c--contextuals--content--palette--green--primary); }
+.clr-content-palette-green-secondary { color: var(--c--contextuals--content--palette--green--secondary); }
 .clr-content-palette-blue-1-primary { color: var(--c--contextuals--content--palette--blue-1--primary); }
+.clr-content-palette-blue-1-secondary { color: var(--c--contextuals--content--palette--blue-1--secondary); }
 .clr-content-palette-blue-2-primary { color: var(--c--contextuals--content--palette--blue-2--primary); }
+.clr-content-palette-blue-2-secondary { color: var(--c--contextuals--content--palette--blue-2--secondary); }
 .clr-content-palette-purple-primary { color: var(--c--contextuals--content--palette--purple--primary); }
+.clr-content-palette-purple-secondary { color: var(--c--contextuals--content--palette--purple--secondary); }
 .clr-content-palette-pink-primary { color: var(--c--contextuals--content--palette--pink--primary); }
+.clr-content-palette-pink-secondary { color: var(--c--contextuals--content--palette--pink--secondary); }
 .clr-content-palette-gray-primary { color: var(--c--contextuals--content--palette--gray--primary); }
+.clr-content-palette-gray-secondary { color: var(--c--contextuals--content--palette--gray--secondary); }

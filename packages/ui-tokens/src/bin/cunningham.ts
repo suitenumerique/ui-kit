@@ -623,37 +623,48 @@ export const contextualDefaultTokens = {
     },
     palette: {
       brand: {
-        primary: "ref(globals.colors.brand-500)",
+        primary: "ref(globals.colors.brand-750)",
+        secondary: "ref(globals.colors.brand-500)",
       },
       red: {
-        primary: "ref(globals.colors.red-500)",
+        primary: "ref(globals.colors.red-750)",
+        secondary: "ref(globals.colors.red-500)",
       },
       orange: {
-        primary: "ref(globals.colors.orange-500)",
+        primary: "ref(globals.colors.orange-750)",
+        secondary: "ref(globals.colors.orange-500)",
       },
       brown: {
-        primary: "ref(globals.colors.brown-500)",
+        primary: "ref(globals.colors.brown-750)",
+        secondary: "ref(globals.colors.brown-500)",
       },
       yellow: {
-        primary: "ref(globals.colors.yellow-500)",
+        primary: "ref(globals.colors.yellow-750)",
+        secondary: "ref(globals.colors.yellow-500)",
       },
       green: {
-        primary: "ref(globals.colors.green-500)",
+        primary: "ref(globals.colors.green-750)",
+        secondary: "ref(globals.colors.green-500)",
       },
       "blue-1": {
-        primary: "ref(globals.colors.blue-1-500)",
+        primary: "ref(globals.colors.blue-1-750)",
+        secondary: "ref(globals.colors.blue-1-500)",
       },
       "blue-2": {
-        primary: "ref(globals.colors.blue-2-500)",
+        primary: "ref(globals.colors.blue-2-750)",
+        secondary: "ref(globals.colors.blue-2-500)",
       },
       purple: {
-        primary: "ref(globals.colors.purple-500)",
+        primary: "ref(globals.colors.purple-750)",
+        secondary: "ref(globals.colors.purple-500)",
       },
       pink: {
-        primary: "ref(globals.colors.pink-500)",
+        primary: "ref(globals.colors.pink-750)",
+        secondary: "ref(globals.colors.pink-500)",
       },
       gray: {
-        primary: "ref(globals.colors.gray-500)",
+        primary: "ref(globals.colors.gray-750)",
+        secondary: "ref(globals.colors.gray-500)",
       },
     },
   },
@@ -888,37 +899,48 @@ export const contextualDarkTokens = {
     },
     palette: {
       brand: {
-        primary: "ref(globals.colors.brand-500)",
+        primary: "ref(globals.colors.brand-050)",
+        secondary: "ref(globals.colors.brand-500)",
       },
       red: {
-        primary: "ref(globals.colors.red-500)",
+        primary: "ref(globals.colors.red-050)",
+        secondary: "ref(globals.colors.red-500)",
       },
       orange: {
-        primary: "ref(globals.colors.orange-500)",
+        primary: "ref(globals.colors.orange-050)",
+        secondary: "ref(globals.colors.orange-500)",
       },
       brown: {
-        primary: "ref(globals.colors.brown-500)",
+        primary: "ref(globals.colors.brown-050)",
+        secondary: "ref(globals.colors.brown-500)",
       },
       yellow: {
-        primary: "ref(globals.colors.yellow-500)",
+        primary: "ref(globals.colors.yellow-050)",
+        secondary: "ref(globals.colors.yellow-500)",
       },
       green: {
-        primary: "ref(globals.colors.green-500)",
+        primary: "ref(globals.colors.green-050)",
+        secondary: "ref(globals.colors.green-500)",
       },
       "blue-1": {
-        primary: "ref(globals.colors.blue-1-500)",
+        primary: "ref(globals.colors.blue-1-050)",
+        secondary: "ref(globals.colors.blue-1-500)",
       },
       "blue-2": {
-        primary: "ref(globals.colors.blue-2-500)",
+        primary: "ref(globals.colors.blue-2-050)",
+        secondary: "ref(globals.colors.blue-2-500)",
       },
       purple: {
-        primary: "ref(globals.colors.purple-500)",
+        primary: "ref(globals.colors.purple-050)",
+        secondary: "ref(globals.colors.purple-500)",
       },
       pink: {
-        primary: "ref(globals.colors.pink-500)",
+        primary: "ref(globals.colors.pink-050)",
+        secondary: "ref(globals.colors.pink-500)",
       },
       gray: {
-        primary: "ref(globals.colors.gray-500)",
+        primary: "ref(globals.colors.gray-050)",
+        secondary: "ref(globals.colors.gray-500)",
       },
     },
   },

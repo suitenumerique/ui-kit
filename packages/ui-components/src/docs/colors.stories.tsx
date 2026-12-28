@@ -221,6 +221,36 @@ export const TextColors: Story = {
   },
 };
 
+export const PaletteContent: Story = {
+  render: () => {
+    const { palette } = tokens.themes.default.contextuals.content;
+
+    return (
+      <div style={{ display: "grid", gap: "0.5rem", maxWidth: "640px" }}>
+        {Object.keys(palette).map((name) => (
+          <div
+            key={name}
+            className={`bg-palette-${name}-tertiary fs-s fw-medium`}
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              padding: "0.5rem",
+              borderRadius: "4px",
+            }}
+          >
+            <span className={`clr-content-palette-${name}-primary`}>
+              {name}-primary
+            </span>
+            <span className={`clr-content-palette-${name}-secondary`}>
+              {name}-secondary
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  },
+};
+
 export const Example: Story = {
   render: () => {
     return (

@@ -59,6 +59,29 @@ part of the former public exports are intentionally left unchanged and reported.
 Named SVG imports from the former UI Kit root are split automatically between
 the new package root and `/icons`. Aliases and type imports are preserved.
 
+## Palette content colors
+
+The content colors of the contextual palettes (`brand`, `red`, `orange`, `brown`,
+`yellow`, `green`, `blue-1`, `blue-2`, `purple`, `pink` and `gray`) now have two
+shades. `primary` keeps its name but **not its color**:
+
+| Token       | Former shade | New shade, light themes | New shade, dark themes |
+| ----------- | ------------ | ----------------------- | ---------------------- |
+| `primary`   | 500          | **750**                 | **050**                |
+| `secondary` | none         | 500                     | 500                    |
+
+Nothing fails when the code is not updated: the colors only change on the page. To
+keep the former ones, replace `primary` with `secondary` in:
+
+- the `--c--contextuals--content--palette--{palette}--primary` custom properties;
+- the `clr-content-palette-{palette}-primary` classes;
+- the `contextuals.content.palette.{palette}.primary` tokens, including the ones
+  overridden in a Cunningham configuration.
+
+Do it before using the new `primary`, which is meant for text placed on the
+`background.palette.{palette}.tertiary` of the same palette. The codemod does not
+handle these colors.
+
 ## Repository deprecation checklist
 
 After the three new packages have been published and verified in a real
