@@ -32,7 +32,7 @@ export interface ToastProviderContext {
   toast: (
     message: string,
     type?: VariantType,
-    options?: Partial<Omit<ToastProps, "type">>,
+    options?: Partial<Omit<ToastProps, "type">> & { position?: ToastPosition },
   ) => ToastId;
   updateToast: (id: ToastId, options?: ToastUpdateOptions) => void;
   dismissToast: (params?: ToastId | ToastDismissParams) => void;
@@ -115,7 +115,7 @@ export const ToastProvider = ({
   const context: ToastProviderContext = useMemo(
     () => ({
       toast: (message, type = VariantType.NEUTRAL, options = {}) => {
-        const { duration, ...props } = options;
+        const { duration, position, ...props } = options;
         // Minting the id up front lets `onClose` release the entry it created.
         const id = `${target}-${(counter.current += 1)}`;
         const state: ToastState = { message, type, duration, props };
@@ -126,6 +126,7 @@ export const ToastProvider = ({
           type: toastifyType(type),
           autoClose: autoCloseOf(state),
           icon: false,
+          ...(position && { position }),
           onClose: () => {
             live.current.delete(id);
             props.onDelete?.();

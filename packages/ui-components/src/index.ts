@@ -368,21 +368,34 @@ export {
 } from "./components/help-menu";
 
 export type {
-  HelpMenuFeedbackConfig,
+  HelpMenuGenericSupportConfig,
   HelpMenuProps,
   HelpMenuRelease,
+  HelpMenuLaSuiteSupportConfig,
 } from "./components/help-menu";
 
 export {
-  FeedbackForm,
-} from "./components/feedback-form";
+  GenericSupportForm,
+} from "./components/support-form";
 
 export type {
-  FeedbackFormData,
-  FeedbackFormLabels,
-  FeedbackFormPlacement,
-  FeedbackFormProps,
-} from "./components/feedback-form";
+  GenericSupportFormData,
+  GenericSupportFormLabels,
+  GenericSupportFormPlacement,
+  GenericSupportFormProps,
+} from "./components/support-form";
+
+export {
+  LaSuiteSupportForm,
+  useLaSuiteSupportApi,
+} from "./components/support-form";
+
+export type {
+  LaSuiteSupportAttachment,
+  LaSuiteSupportFormProps,
+  LaSuiteSupportRequestBody,
+  UseLaSuiteSupportApiOptions,
+} from "./components/support-form";
 
 export {
   useResponsive,
@@ -495,6 +508,7 @@ export {
 export type {
   FilePreviewType,
   PreviewControlsProps,
+  RequestAccessState,
   VolumeBarProps,
 } from "./components/preview";
 

@@ -158,10 +158,9 @@
       "previous": "Zurück",
       "complete": "Verstanden",
       "stepLabel": "Schritt {current} von {total}: {title}",
-      "currentStepSuffix": " (aktuell)",
-      "contentRegionLabel": "Inhalt von Schritt {current} von {total}"
+      "newWindow": "(öffnet in einem neuen Fenster)"
     },
-    "feedbackForm": {
+    "genericSupportForm": {
       "title": "Das Team kontaktieren",
       "subtitle": "Bug, Idee, Frage oder Lob — das Team liest alles und meldet sich bei Bedarf zurück.",
       "subject": "Betreff",
@@ -176,7 +175,25 @@
       "cancel": "Abbrechen",
       "send": "Senden",
       "category": "Kategorie",
-      "closeAriaLabel": "Kontaktformular schließen"
+      "closeAriaLabel": "Kontaktformular schließen",
+      "subjectRequired": "Der Betreff ist erforderlich.",
+      "messageRequired": "Die Nachricht ist erforderlich.",
+      "emailRequired": "Die E-Mail-Adresse ist erforderlich. Format: name@domain.de",
+      "removeFile": "{name} entfernen",
+      "fileTooLarge": "Die Datei ist zu groß. Maximale Größe: {size}.",
+      "fileTypeInvalid": "Dieser Dateityp ist nicht erlaubt.",
+      "fileTooMany": "Maximale Anzahl an Dateien: {max}.",
+      "sending": "Wird gesendet…",
+      "error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
+      "successTitle": "Vielen Dank für Ihr Feedback",
+      "successText": "Ihre Nachricht wurde an das Team gesendet.",
+      "successClose": "Schließen"
+    },
+    "laSuiteSupportForm": {
+      "uploadHint": "Bild (png, jpg, gif) oder Textdatei (txt), maximal 10 MB",
+      "successText": "Bei Bedarf meldet sich ein Mitglied unseres Support-Teams per E-Mail bei Ihnen.",
+      "altchaFailed": "Die Spam-Prüfung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "rateLimited": "Es wurden zu viele Nachrichten gesendet. Bitte warten Sie einige Minuten und versuchen Sie es dann erneut."
     },
     "helpMenu": {
       "ariaLabel": "Hilfe",
@@ -197,7 +214,9 @@
       "folderAccessDenied": {
         "description": "Sie haben nicht die erforderlichen Berechtigungen, um diesen Ordner zu öffnen.",
         "close": "Schließen",
-        "requestAccess": "Zugriff anfordern"
+        "requestAccess": "Zugriff anfordern",
+        "requestSent": "Anfrage gesendet",
+        "requestError": "Beim Anfordern des Zugriffs ist ein unerwarteter Fehler aufgetreten. Bitte versuchen Sie es später erneut."
       },
       "unsupported": {
         "title": "Nicht unterstützte Datei",

@@ -1,6 +1,6 @@
 {
   "name": "@gouvfr-lasuite/ui-components",
-  "version": "1.5.0",
+  "version": "2.1.0",
   "private": false,
   "license": "MIT",
   "type": "module",
@@ -74,6 +74,7 @@
     "@react-stately/calendar": "3.9.3",
     "@react-stately/datepicker": "3.16.1",
     "@tanstack/react-table": "8.21.3",
+    "altcha": "3.3.0",
     "classnames": "2.5.1",
     "clsx": "2.1.1",
     "cmdk": "1.0.4",
