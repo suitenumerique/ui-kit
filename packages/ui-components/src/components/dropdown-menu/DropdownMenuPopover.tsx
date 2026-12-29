@@ -1,12 +1,16 @@
 import clsx from "clsx";
 import {
   createContext,
+  HTMLAttributes,
   KeyboardEvent,
+  RefObject,
   SyntheticEvent,
   useContext,
   useId,
+  useMemo,
   useRef,
 } from "react";
+import { useDialog } from "react-aria";
 import {
   Menu,
   Popover,
@@ -15,6 +19,7 @@ import {
   useSlottedContext,
 } from "react-aria-components";
 import { useMenuTriggerState } from "react-stately";
+import { mergeRefs } from ":/utils/mergeRefs";
 import {
   DropdownMenuPopoverProps,
   DropdownMenuVariant,
@@ -43,7 +48,8 @@ export const DropdownMenuPopover = <T extends object>({
   onOpenChange,
   ...props
 }: DropdownMenuPopoverProps<T>) => {
-  const popoverTrigger = useSlottedContext(PopoverContext)?.trigger;
+  const popoverContext = useSlottedContext(PopoverContext);
+  const popoverTrigger = popoverContext?.trigger;
   const isSubmenu = popoverTrigger === "SubmenuTrigger";
   const inheritedVariant = useContext(VariantContext);
   const resolvedVariant = variant ?? inheritedVariant ?? "default";
@@ -57,12 +63,22 @@ export const DropdownMenuPopover = <T extends object>({
     onOpenChange,
   });
 
+  const surfaceProps = {
+    ...props,
+    // Outside a menu trigger, nothing focuses the menu when it opens: the
+    // dialog would focus itself and the keys would reach no item. Focus it as
+    // MenuTrigger does for a pointer opening.
+    autoFocus: props.autoFocus ?? (popoverTrigger ? undefined : true),
+    variant: resolvedVariant,
+  };
+
   return (
     <Popover
       className="c__dropdown-menu-popover"
-      // The popover is a dialog: name it like the menu. Inside a trigger, it is
-      // labelled by the trigger through the popover context instead.
-      aria-label={props["aria-label"]}
+      // The popover of a submenu is a dialog: name it like the menu. Inside a
+      // trigger, it is labelled by the trigger through the popover context
+      // instead. In a root menu, the surface is the dialog.
+      aria-label={isSubmenu ? props["aria-label"] : undefined}
       aria-labelledby={props["aria-labelledby"]}
       placement={placement}
       offset={offset ?? (isSubmenu ? -4 : undefined)}
@@ -77,17 +93,59 @@ export const DropdownMenuPopover = <T extends object>({
         value={triggerMenuState ?? ownMenuState}
       >
         <VariantContext.Provider value={resolvedVariant}>
-          <MenuSurface
-            {...props}
-            // Outside a menu trigger, nothing focuses the menu when it opens:
-            // the popover would focus itself and the keys would reach no
-            // item. Focus it as MenuTrigger does for a pointer opening.
-            autoFocus={props.autoFocus ?? (popoverTrigger ? undefined : true)}
-            variant={resolvedVariant}
-          />
+          {isSubmenu ? (
+            <MenuSurface {...surfaceProps} />
+          ) : (
+            <DialogMenuSurface
+              {...surfaceProps}
+              dialogLabelledBy={
+                props["aria-labelledby"] ?? popoverContext?.["aria-labelledby"]
+              }
+            />
+          )}
         </VariantContext.Provider>
       </RootMenuTriggerStateContext.Provider>
     </Popover>
+  );
+};
+
+type MenuSurfaceProps<T extends object> = Omit<
+  DropdownMenuPopoverProps<T>,
+  | "placement"
+  | "offset"
+  | "shouldCloseOnInteractOutside"
+  | "triggerRef"
+  | "isOpen"
+  | "onOpenChange"
+> & {
+  /** Makes the surface a dialog, described by the messages. */
+  dialogProps?: HTMLAttributes<HTMLElement>;
+  dialogRef?: RefObject<HTMLDivElement | null>;
+};
+
+/**
+ * The surface of a root menu, exposed as the dialog holding the menu.
+ *
+ * Focus goes straight to an item, and NVDA in Chrome does not read the
+ * description of the menu around it: the messages describe the dialog instead.
+ * React Aria makes the popover itself a dialog when it holds none, but drops
+ * its `aria-describedby`, and only adds the role once the popover is mounted.
+ *
+ * Submenus keep the popover as their dialog: `useDialog` would take the focus
+ * from their item when they open on hover.
+ */
+const DialogMenuSurface = <T extends object>({
+  dialogLabelledBy,
+  ...props
+}: MenuSurfaceProps<T> & { dialogLabelledBy?: string }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const { dialogProps } = useDialog(
+    { "aria-label": props["aria-label"], "aria-labelledby": dialogLabelledBy },
+    dialogRef,
+  );
+
+  return (
+    <MenuSurface {...props} dialogProps={dialogProps} dialogRef={dialogRef} />
   );
 };
 
@@ -98,22 +156,20 @@ const MenuSurface = <T extends object>({
   bottomMessage,
   className,
   children,
+  dialogProps,
+  dialogRef,
   ...menuProps
-}: Omit<
-  DropdownMenuPopoverProps<T>,
-  | "placement"
-  | "offset"
-  | "shouldCloseOnInteractOutside"
-  | "triggerRef"
-  | "isOpen"
-  | "onOpenChange"
->) => {
+}: MenuSurfaceProps<T>) => {
   const topMessageId = useId();
   const bottomMessageId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   useScrollOverflow(listRef, viewportRef);
   const { isSingleScroll, rootRef, onFocus } = useSingleScroll();
+  const surfaceRef = useMemo(
+    () => mergeRefs(rootRef, dialogRef),
+    [rootRef, dialogRef],
+  );
   const rootMenuState = useContext(RootMenuTriggerStateContext);
 
   // The popover renders in a portal, but React bubbles its events up the
@@ -141,7 +197,9 @@ const MenuSurface = <T extends object>({
 
   return (
     <div
-      ref={rootRef}
+      {...dialogProps}
+      aria-describedby={dialogProps ? describedBy : undefined}
+      ref={surfaceRef}
       className={clsx(
         "c__dropdown-menu",
         {
@@ -179,7 +237,8 @@ const MenuSurface = <T extends object>({
           {...menuProps}
           ref={listRef}
           className="c__dropdown-menu__list"
-          aria-describedby={describedBy}
+          // On the dialog when there is one, so that it is not read twice.
+          aria-describedby={dialogProps ? undefined : describedBy}
         >
           {children}
         </Menu>

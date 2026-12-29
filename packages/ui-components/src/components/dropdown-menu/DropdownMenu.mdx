@@ -163,8 +163,8 @@ inherit the menu variant and flip to the other side when there is no room.
 ## Messages
 
 `topMessage` and `bottomMessage` display text above or below the items. They
-are the description of the menu, read by screen readers when it opens. Keep
-them free of interactive content: focus stays on the items.
+are the description of the dialog holding the menu, read by screen readers when
+it opens. Keep them free of interactive content: focus stays on the items.
 
 <Canvas of={DropdownMenuStories.WithTopBottomMessage} />
 
@@ -226,8 +226,9 @@ They accept the React Aria props of `MenuTrigger`, `Menu`, `MenuItem` and
   menu, submenus included, and focus returns to the trigger.
 - While the menu is open, the rest of the page is hidden from assistive
   technologies and a click outside only closes the menu.
-- The trigger exposes `aria-haspopup` and `aria-expanded`; the menu is named
-  after the trigger and described by its messages.
+- The trigger exposes `aria-haspopup` and `aria-expanded`; the menu and the
+  dialog holding it are named after the trigger, and the messages describe the
+  dialog.
 - Item descriptions and shortcuts are announced; icons are hidden.
 - The focused item is highlighted with the hover background, by keyboard as
   by pointer. In forced-colors mode, it gets a system-colored outline and
@@ -252,7 +253,7 @@ an update in your code:
 | `isOpen` required to open, toggled in the trigger `onClick` | The menu opens by itself; `isOpen` / `onOpenChange` stay available to control it. A leftover `onClick` toggle is harmless |
 | Checked items announced as plain menu items | Items with a `value` or `isChecked` are `menuitemradio` / `menuitemcheckbox` with `aria-checked`: tests using `getByRole("menuitem")` on them need the new role |
 | Row markup `__label-container`, `__label-subtext` | `__content`, `__description` (`MenuItemBody` renders the new markup) |
-| `topMessage` / `bottomMessage` outside the menu | Same props, now the description of the menu |
+| `topMessage` / `bottomMessage` outside the menu | Same props, now the description of the dialog holding the menu |
 | Tab kept focus in the menu | Tab closes the menu |
 | Arrow keys and clicks in the menu reached the trigger's ancestors | They stop at the menu |
 

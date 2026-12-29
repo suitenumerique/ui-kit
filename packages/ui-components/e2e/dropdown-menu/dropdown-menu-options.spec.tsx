@@ -70,7 +70,9 @@ test.describe("DropdownMenu - options", () => {
     await expect(item(page, "Open")).toHaveAccessibleDescription("⌘O");
   });
 
-  test("describes the menu with its messages", async ({ mount, page }) => {
+  // On the dialog, not the menu: NVDA in Chrome does not read the description
+  // of the menu when focus goes straight to an item.
+  test("describes the dialog with the messages", async ({ mount, page }) => {
     await mount(
       <TestDropdownMenu
         topMessage="Shared folder"
@@ -79,9 +81,12 @@ test.describe("DropdownMenu - options", () => {
     );
     await open(page);
 
-    await expect(menu(page)).toHaveAccessibleDescription(
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await expect(page.getByRole("dialog")).toHaveAccessibleName("Actions");
+    await expect(page.getByRole("dialog")).toHaveAccessibleDescription(
       "Shared folder Read only",
     );
+    await expect(menu(page)).toHaveAccessibleDescription("");
   });
 
   test("uses 40px items, and 32px items in the tiny variant", async ({

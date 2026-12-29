@@ -112,8 +112,10 @@ dense, avec plusieurs choix à regarder de près :
   menu racine, piloté par `isOpen` / `onOpenChange`, et donne le focus au
   menu.
 - Les **sous-menus** héritent de la variante `tiny` par un contexte.
-- `topMessage` et `bottomMessage` sont reliés au menu par
-  `aria-describedby`.
+- `topMessage` et `bottomMessage` décrivent le **dialogue** qui contient le
+  menu (`aria-describedby`), et non le menu : NVDA ne lit pas la description
+  du menu dans Chrome. Comme le `Popover` de React Aria ignore cet attribut,
+  c'est la surface du menu racine qui porte `role="dialog"`.
 
 ### 5. `MenuItemBody` : le contenu d'une ligne
 

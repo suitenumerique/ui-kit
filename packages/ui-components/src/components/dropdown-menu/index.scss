@@ -60,6 +60,8 @@ $token: "--c--components--dropdown-menu";
   border: 1px solid var(#{$token}--border-color);
   border-radius: var(#{$token}--border-radius);
   box-shadow: var(#{$token}--box-shadow);
+  // The dialog of a root menu, focusable by script only.
+  outline: none;
 
   // The list never shrinks below one item, so that it stays reachable when the
   // popover lacks room. When even the messages and that item lack room,

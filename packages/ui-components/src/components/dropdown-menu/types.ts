@@ -44,7 +44,8 @@ export type DropdownMenuPopoverOwnProps = {
   variant?: DropdownMenuVariant;
   /**
    * Non interactive content displayed above the items. It is exposed as the
-   * description of the menu, so screen readers announce it on opening.
+   * description of the dialog holding the menu, so screen readers announce it
+   * on opening. In a submenu, it describes the menu itself.
    */
   topMessage?: ReactNode;
   /** Same as `topMessage`, displayed below the items. */
