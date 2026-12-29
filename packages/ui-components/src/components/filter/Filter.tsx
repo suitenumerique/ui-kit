@@ -272,6 +272,7 @@ const FilterInner = (props: FilterInnerProps) => {
           />
         )}
         <div
+          className="c__dropdown-menu__list"
           onKeyDownCapture={(event) => {
             if (
               event.key !== "Enter" &&

@@ -1,10 +1,9 @@
 import { useMemo } from "react";
-import { DropdownMenu } from "../../dropdown-menu/DropdownMenu";
-import { useDropdownMenu } from "../../dropdown-menu/useDropdownMenu";
 import {
+  DropdownMenu,
   DropdownMenuItem,
   DropdownMenuOption,
-} from "../../dropdown-menu/types";
+} from "../../dropdown-menu";
 
 type SupportFormCategoryProps = {
   label: string;
@@ -20,8 +19,6 @@ export const SupportFormCategory = ({
   selectedCategory,
   onSelect,
 }: SupportFormCategoryProps) => {
-  const menu = useDropdownMenu();
-
   const selectedItem = useMemo(() => {
     if (!selectedCategory) return undefined;
     return categories.find(
@@ -39,15 +36,12 @@ export const SupportFormCategory = ({
       <span className="c__generic-support-form__category__label">{label}</span>
       <DropdownMenu
         options={categories}
-        isOpen={menu.isOpen}
-        onOpenChange={menu.setIsOpen}
         selectedValues={selectedValues}
         onSelectValue={onSelect}
       >
         <button
           type="button"
           className="c__generic-support-form__category__trigger"
-          onClick={() => menu.setIsOpen(!menu.isOpen)}
         >
           {selectedItem?.icon && (
             <span className="c__generic-support-form__category__trigger__icon">

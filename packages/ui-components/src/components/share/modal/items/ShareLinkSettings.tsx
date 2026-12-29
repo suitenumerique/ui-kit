@@ -1,14 +1,12 @@
 import {
   DropdownMenu,
-  DropdownMenuProps,
-} from ":/components/dropdown-menu/DropdownMenu";
-import { useDropdownMenu } from ":/components/dropdown-menu/useDropdownMenu";
-import { Button } from ":/cunningham";
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
   DropdownMenuItem,
   DropdownMenuOption,
+  DropdownMenuProps,
+  useDropdownMenu,
 } from ":/components/dropdown-menu";
+import { Button } from ":/cunningham";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useCunningham } from ":/components/provider";
 import {
   CustomTranslations,
@@ -142,6 +140,12 @@ export const ShareLinkSettings = ({
     onUpdateLinkExpiresAt?.(value);
   };
 
+  const expirationDate = linkExpiresAt
+    ? new Intl.DateTimeFormat(currentLocale, { dateStyle: "medium" }).format(
+        linkExpiresAt,
+      )
+    : undefined;
+
   const roleOptions: DropdownMenuItem[] = canUpdateExpiration
     ? [
         ...roleChoices,
@@ -149,18 +153,17 @@ export const ShareLinkSettings = ({
         getLinkExpirationOption({
           t,
           linkExpiresAt,
+          expirationDate,
           onSelect: updateLinkExpiresAt,
           onChooseDate: () => setIsExpirationPickerOpen(true),
         }),
       ]
     : roleChoices;
 
-  const linkRoleLabel = linkExpiresAt
+  const linkRoleLabel = expirationDate
     ? t("components.share.linkSettings.expiration.until", {
         role: selectedLinkRoleChoice?.label ?? "",
-        date: new Intl.DateTimeFormat(currentLocale, {
-          dateStyle: "medium",
-        }).format(linkExpiresAt),
+        date: expirationDate,
       })
     : selectedLinkRoleChoice?.label;
 
@@ -191,14 +194,9 @@ export const ShareLinkSettings = ({
               icon={getIcon(selectedLinkReach)}
               iconPosition="left"
               data-testid="share-link-reach-dropdown-button"
-              onClick={() => {
-                if (canUpdate) {
-                  linkReachDropdown.setIsOpen(!linkReachDropdown.isOpen);
-                }
-              }}
             >
               {selectedLinkReachChoice?.label}
-              <span className="material-icons">
+              <span className="material-icons" aria-hidden="true">
                 {linkReachDropdown.isOpen ? "arrow_drop_up" : "arrow_drop_down"}
               </span>
             </Button>
@@ -246,11 +244,6 @@ export const ShareLinkSettings = ({
                 )
               }
               iconPosition="right"
-              onClick={() => {
-                if (canUpdate) {
-                  linkRoleDropdown.setIsOpen(!linkRoleDropdown.isOpen);
-                }
-              }}
               size="nano"
             >
               {linkRoleLabel}

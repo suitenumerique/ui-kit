@@ -37,28 +37,29 @@ type Translate = (
 type LinkExpirationOptionParams = {
   t: Translate;
   linkExpiresAt?: Date | null;
+  /** `linkExpiresAt` as displayed, formatted for the current locale. */
+  expirationDate?: string;
   onSelect: (value: Date | null) => void;
   onChooseDate: () => void;
 };
 
-/** Builds the "Link expires" entry and its submenu for the link role dropdown. */
+/**
+ * Builds the "Link expires" entry and its submenu for the link role dropdown.
+ * Its entries are one group of exclusive choices (radio items), one of them
+ * always checked. A preset is checked while the link expires at the end of its
+ * day; for any other date, a preset picked on a previous day included, "Choose
+ * date" is checked and shows the date. Picking it opens the calendar.
+ */
 export const getLinkExpirationOption = ({
   t,
   linkExpiresAt,
+  expirationDate,
   onSelect,
   onChooseDate,
-}: LinkExpirationOptionParams): DropdownMenuOption => ({
-  id: "link-expiration",
-  label: t("components.share.linkSettings.expiration.menu"),
-  testId: "share-link-expiration-menu",
-  children: [
-    {
-      id: "link-expiration-never",
-      label: t("components.share.linkSettings.expiration.never"),
-      isChecked: !linkExpiresAt,
-      callback: () => onSelect(null),
-    },
-    ...LINK_EXPIRATION_PRESETS.map((days) => ({
+}: LinkExpirationOptionParams): DropdownMenuOption => {
+  const presets = LINK_EXPIRATION_PRESETS.map((days) => {
+    const expiresAt = getLinkExpirationFromToday(days);
+    return {
       id: `link-expiration-${days}`,
       label: t(
         days === 1
@@ -66,15 +67,37 @@ export const getLinkExpirationOption = ({
           : "components.share.linkSettings.expiration.days_plural",
         { count: days },
       ),
-      callback: () => onSelect(getLinkExpirationFromToday(days)),
-    })),
-    {
-      id: "link-expiration-custom",
-      label: t("components.share.linkSettings.expiration.choose_date"),
-      callback: onChooseDate,
-    },
-  ],
-});
+      isChecked:
+        !!linkExpiresAt &&
+        getEndOfDay(linkExpiresAt).getTime() === expiresAt.getTime(),
+      callback: () => onSelect(expiresAt),
+    };
+  });
+  const isCustomDate =
+    !!linkExpiresAt && !presets.some((preset) => preset.isChecked);
+
+  return {
+    id: "link-expiration",
+    label: t("components.share.linkSettings.expiration.menu"),
+    testId: "share-link-expiration-menu",
+    children: [
+      {
+        id: "link-expiration-never",
+        label: t("components.share.linkSettings.expiration.never"),
+        isChecked: !linkExpiresAt,
+        callback: () => onSelect(null),
+      },
+      ...presets,
+      {
+        id: "link-expiration-custom",
+        label: t("components.share.linkSettings.expiration.choose_date"),
+        subText: isCustomDate ? expirationDate : undefined,
+        isChecked: isCustomDate,
+        callback: onChooseDate,
+      },
+    ],
+  };
+};
 
 type ShareLinkExpirationPickerProps = {
   triggerRef: RefObject<HTMLElement | null>;
