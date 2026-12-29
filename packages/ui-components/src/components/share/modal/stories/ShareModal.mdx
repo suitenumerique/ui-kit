@@ -386,10 +386,12 @@ role dropdown gets a **Link expires** submenu below the roles:
 - **Never** removes the expiration: the callback receives `null`. It is
   checked while the link has no expiration, and selecting it again does not
   call the callback.
-- **1 day**, **7 days** and **30 days** set the expiration from today.
+- **1 day**, **7 days** and **30 days** set the expiration from today. One is
+  checked while the link expires that many days from today.
 - **Choose date** opens a calendar anchored to the dropdown. Past days are
   disabled; **OK** confirms the selected day, **Cancel** or a click outside
-  closes it without change.
+  closes it without change. It is checked, with the date below it, when the
+  expiration matches no preset, such as a **7 days** set the day before.
 
 The callback always receives a `Date` set to the **end of the chosen day**
 (23:59:59 in the user's time zone), so the link stays usable during the whole

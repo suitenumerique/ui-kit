@@ -101,10 +101,7 @@ test.describe("ShareModal link expiration", () => {
     ).toHaveLength(0);
   });
 
-  test("exposes Never and the presets as one group of exclusive choices", async ({
-    mount,
-    page,
-  }) => {
+  test("checks the preset matching the expiration", async ({ mount, page }) => {
     await mount(
       <TestShareModal
         linkSettings
@@ -115,17 +112,45 @@ test.describe("ShareModal link expiration", () => {
     await roleButton(page).click();
     await expirationMenu(page).click();
 
-    // The preset matching the expiration is checked, "Choose date" stays an
-    // action that opens the calendar.
     await expect(page.getByRole("menu").nth(1)).toMatchAriaSnapshot(`
       - menu:
-        - group:
-          - menuitemradio "Never"
-          - menuitemradio "1 day"
-          - menuitemradio "7 days" [checked]
-          - menuitemradio "30 days"
-        - menuitem "Choose date"
+        - menuitemradio "Never"
+        - menuitemradio "1 day"
+        - menuitemradio "7 days" [checked]
+        - menuitemradio "30 days"
+        - menuitemradio "Choose date"
     `);
+  });
+
+  test("checks Choose date and shows the date when no preset matches", async ({
+    mount,
+    page,
+  }) => {
+    // "7 days" picked the day before.
+    const expiresAt = endOfDayInDays(6);
+    await mount(
+      <TestShareModal
+        linkSettings
+        withLinkExpiration
+        linkExpiresAt={expiresAt.toISOString()}
+      />,
+    );
+    await roleButton(page).click();
+    await expirationMenu(page).click();
+
+    const submenu = page.getByRole("menu").nth(1);
+    await expect(
+      submenu.getByRole("menuitemradio", { checked: true }),
+    ).toHaveCount(1);
+    const chooseDate = submenu.getByRole("menuitemradio", {
+      name: "Choose date",
+    });
+    await expect(chooseDate).toBeChecked();
+    await expect(chooseDate).toHaveAccessibleDescription(formatDate(expiresAt));
+
+    // Checked or not, it opens the calendar.
+    await chooseDate.click();
+    await expect(picker(page)).toBeVisible();
   });
 
   test("Never removes the expiration", async ({ mount, page }) => {
@@ -169,7 +194,7 @@ test.describe("ShareModal link expiration", () => {
     await mount(<TestShareModal linkSettings withLinkExpiration />);
     await roleButton(page).click();
     await expirationMenu(page).click();
-    await page.getByRole("menuitem", { name: "Choose date" }).click();
+    await page.getByRole("menuitemradio", { name: "Choose date" }).click();
     await expect(picker(page)).toBeVisible();
 
     // 2. Pick the 15th of next month, always in the future, and confirm.
@@ -205,7 +230,7 @@ test.describe("ShareModal link expiration", () => {
     await mount(<TestShareModal linkSettings withLinkExpiration />);
     await roleButton(page).click();
     await expirationMenu(page).click();
-    await page.getByRole("menuitem", { name: "Choose date" }).click();
+    await page.getByRole("menuitemradio", { name: "Choose date" }).click();
 
     await picker(page).getByRole("button", { name: "Cancel" }).click();
 

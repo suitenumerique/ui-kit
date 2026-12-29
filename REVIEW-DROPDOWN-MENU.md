@@ -155,8 +155,10 @@ sait pas décrire, et ce sont elles que `renderMenuLevel` utilise.
 4. **Les menus du kit lui-même** passent sur la nouvelle API : menu d'aide,
    sélecteur de langue, formulaire de retour, prévisualisation de fichier,
    menus de la modale de partage. Ils perdent leur `onClick` qui basculait
-   l'état. Dans les réglages du lien de partage, « Jamais » et les durées
-   d'expiration forment désormais un seul groupe de boutons radio.
+   l'état. Dans les réglages du lien de partage, « Jamais », les durées
+   d'expiration et « Choisir une date » forment désormais un seul groupe de
+   boutons radio. « Choisir une date » est coché et affiche la date quand
+   aucune durée ne correspond.
 5. **Le `ContextMenu`** passe sur le rendu partagé.
 6. **Les tests** : tests unitaires (Vitest) du modèle et de `MenuItemBody`,
    et tests de composants Playwright pour le déclencheur, le clavier, la

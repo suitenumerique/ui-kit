@@ -140,6 +140,12 @@ export const ShareLinkSettings = ({
     onUpdateLinkExpiresAt?.(value);
   };
 
+  const expirationDate = linkExpiresAt
+    ? new Intl.DateTimeFormat(currentLocale, { dateStyle: "medium" }).format(
+        linkExpiresAt,
+      )
+    : undefined;
+
   const roleOptions: DropdownMenuItem[] = canUpdateExpiration
     ? [
         ...roleChoices,
@@ -147,18 +153,17 @@ export const ShareLinkSettings = ({
         getLinkExpirationOption({
           t,
           linkExpiresAt,
+          expirationDate,
           onSelect: updateLinkExpiresAt,
           onChooseDate: () => setIsExpirationPickerOpen(true),
         }),
       ]
     : roleChoices;
 
-  const linkRoleLabel = linkExpiresAt
+  const linkRoleLabel = expirationDate
     ? t("components.share.linkSettings.expiration.until", {
         role: selectedLinkRoleChoice?.label ?? "",
-        date: new Intl.DateTimeFormat(currentLocale, {
-          dateStyle: "medium",
-        }).format(linkExpiresAt),
+        date: expirationDate,
       })
     : selectedLinkRoleChoice?.label;
 
