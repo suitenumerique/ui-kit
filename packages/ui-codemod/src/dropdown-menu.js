@@ -93,11 +93,6 @@ const isEmptyValue = (node) =>
 
 const isCall = (node) => /CallExpression$/.test(node.type);
 
-const propertyName = (property) =>
-  property.type === "SpreadElement" || property.computed
-    ? undefined
-    : property.key.name ?? property.key.value;
-
 const isFunction = (node) =>
   node?.type === "ArrowFunctionExpression" || node?.type === "FunctionExpression";
 
@@ -426,62 +421,8 @@ export function auditDropdownMenu(sourceText, filePath) {
     }
   }
 
-  // The option objects of an `options` value written in the file: an array,
-  // its spread and conditional parts, a variable or a `useMemo`, and the
-  // `children` of submenus.
-  function optionObjects(node, depth = 0) {
-    if (!node || depth > 8) return [];
-    const next = (child) => optionObjects(child, depth + 1);
-    switch (node.type) {
-      case "ArrayExpression":
-        return node.elements.filter(Boolean).flatMap((element) => {
-          if (element.type === "SpreadElement") return next(element.argument);
-          if (element.type !== "ObjectExpression") return [];
-          const children = element.properties.find((property) => propertyName(property) === "children");
-          return [element, ...next(children?.value)];
-        });
-      case "ConditionalExpression":
-        return [...next(node.consequent), ...next(node.alternate)];
-      case "LogicalExpression":
-        return [...next(node.left), ...next(node.right)];
-      case "ParenthesizedExpression":
-      case "TSAsExpression":
-      case "TSSatisfiesExpression":
-        return next(node.expression);
-      case "Identifier": {
-        // The variable in scope, not every variable of that name in the file.
-        const [path] = root.find(j.Identifier).filter((candidate) => candidate.node === node).paths();
-        const [binding] = path?.scope?.lookup(node.name)?.getBindings()[node.name] ?? [];
-        const declarator = binding?.parent.node;
-        return declarator?.type === "VariableDeclarator" ? next(declarator.init) : [];
-      }
-      default:
-        break;
-    }
-    if (isCall(node) && isFunction(node.arguments[0])) {
-      const { body } = node.arguments[0];
-      return body.type === "BlockStatement"
-        ? j(body).find(j.ReturnStatement).nodes().flatMap((statement) => next(statement.argument))
-        : next(body);
-    }
-    return [];
-  }
-
-  // Without `selectedValues` nor `onSelectValue`, a `value` only turns a plain
-  // action into a radio item.
-  function auditOptionValues(menu) {
-    const { attributes } = readAttributes(menu);
-    if (attributes.has("selectedValues") || attributes.has("onSelectValue")) return;
-    for (const option of optionObjects(attributeExpression(attributes.get("options")))) {
-      const value = option.properties.find((property) => propertyName(property) === "value");
-      if (!value) continue;
-      report("warning", value, "This option has a `value`, but the menu has no `selectedValues` nor `onSelectValue`: it is now exposed as a radio item (`menuitemradio`). Remove `value` from plain actions.");
-    }
-  }
-
   // `DropdownMenu.Root` takes the trigger, then the popover.
   function auditMenu(menu, isRoot) {
-    if (!isRoot) auditOptionValues(menu);
     const children = meaningfulChildren(menu.children);
     const { attributes, hasSpread } = readAttributes(menu);
     const trigger = children[0] ?? attributeExpression(attributes.get("children"));

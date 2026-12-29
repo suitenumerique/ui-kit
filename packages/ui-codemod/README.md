@@ -63,8 +63,6 @@ It reports as warnings, to check once:
   props;
 - triggers that may have no accessible name, such as an icon-only `Button`
   without `aria-label`;
-- options with a `value` in a menu without `selectedValues` nor
-  `onSelectValue`, which are now radio items;
 - classes the previous menu rendered, and `c__dropdown-menu-trigger`, which
   now only `DropdownMenu.Trigger` renders, in styles and scripts;
 - files it cannot parse.

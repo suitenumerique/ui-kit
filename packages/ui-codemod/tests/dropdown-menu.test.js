@@ -194,35 +194,6 @@ const Plain = () => {
   assert.equal(findings[0].line, 5);
 });
 
-test("reports plain actions given a value", () => {
-  const options = `const options = useMemo(() => [
-  { label: "Download", value: "download", callback: download },
-  ...(canPrint ? [{ label: "Print", value: "print", callback: print }] : []),
-  { label: "More", children: [{ label: "Copy", value: "copy" }] },
-], []);
-`;
-  const findings = audit(`${options}const menu = <DropdownMenu options={options}><Button>Actions</Button></DropdownMenu>;`);
-  assert.deepEqual(findings.map(({ level, line }) => [level, line]), [["warning", 3], ["warning", 4], ["warning", 5]]);
-  assert.match(findings[0].message, /radio item \(`menuitemradio`\)/);
-
-  assert.deepEqual(
-    audit(`${options}const menu = <DropdownMenu options={options} selectedValues={[sort]}><Button>Sort</Button></DropdownMenu>;`),
-    [],
-  );
-
-  // Each menu reads the `options` variable in its own scope.
-  const twoMenus = `const Sort = () => {
-  const options = [{ label: "Name", value: "name" }];
-  return <DropdownMenu options={options} selectedValues={["name"]}><Button>Sort</Button></DropdownMenu>;
-};
-const Actions = () => {
-  const options = [{ label: "Rename", value: "rename" }];
-  return <DropdownMenu options={options}><Button>Actions</Button></DropdownMenu>;
-};
-`;
-  assert.deepEqual(audit(twoMenus).map(({ level, line }) => [level, line]), [["warning", 7]]);
-});
-
 test("reports MenuItemBody in React Aria components whose text slots have no label", () => {
   const aria = `import { Button as AriaButton, GridList, GridListItem, ListBox, ListBoxItem, Popover, Select, SelectValue, TextField } from "react-aria-components";\n`;
   assertSingle(
@@ -276,16 +247,16 @@ test("parses JavaScript files", () => {
   );
   assertSingle(findings, "error", /no trigger in this branch/);
 
-  // The JavaScript parser yields ESTree nodes (`Literal`, `Property`).
+  // The JavaScript parser yields ESTree nodes.
   const estree = auditDropdownMenu(
     `${header}const [open, setOpen] = useState(false);
-const menu = <DropdownMenu options={[{ label: "Print", value: "print" }]} isOpen={open} onOpenChange={setOpen}>
+const menu = <DropdownMenu options={[]} isOpen={open} onOpenChange={setOpen}>
   <Button onClick={() => { if (canPrint) setOpen(!open); }}>Actions</Button>
 </DropdownMenu>;
 `,
     "example.jsx",
   );
-  assert.deepEqual(estree.map(({ level, line }) => [level, line]), [["warning", 3], ["error", 4]]);
+  assert.deepEqual(estree.map(({ level, line }) => [level, line]), [["error", 4]]);
 });
 
 test("reports the former menu classes in styles and scripts", () => {
