@@ -36,9 +36,13 @@ npx @gouvfr-lasuite/ui-codemod@1.1.0 migrate . --source all --check
 ```
 
 The codemod handles JS, JSX, TS, TSX, Sass, CSS and `package.json`; it never
-modifies lockfiles. It sets `@gouvfr-lasuite/ui-components` to `^2.0.0`, which
-includes the rebuilt `DropdownMenu`: run the `dropdown-menu` audit next (see
-[DropdownMenu and menus](#dropdownmenu-and-menus)).
+modifies lockfiles. It sets `@gouvfr-lasuite/ui-components` to `^3.0.0`, which
+includes:
+
+- the rebuilt `DropdownMenu`: run the `dropdown-menu` audit next (see
+  [DropdownMenu and menus](#dropdownmenu-and-menus));
+- the rename of `FeedbackForm` to `GenericSupportForm`, to apply by hand (see
+  2.0.0 in the [changelog](../packages/ui-components/CHANGELOG.md)).
 
 Namespace imports, dynamic package expressions and internal paths that were not
 part of the former public exports are intentionally left unchanged and reported.

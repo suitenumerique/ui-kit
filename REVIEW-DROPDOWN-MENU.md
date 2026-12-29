@@ -170,7 +170,7 @@ sait pas décrire, et ce sont elles que `renderMenuLevel` utilise.
    avec le fichier et la ligne, ce qu'une application doit reprendre à la
    main. Elle ne modifie aucun fichier et sort en erreur (code 1) quand elle
    trouve du code qui casse, pour pouvoir tourner en CI. `migrate` cible
-   maintenant `ui-components@^2.0.0`.
+   maintenant `ui-components@^3.0.0`.
 
 ## Ordre de lecture conseillé
 
