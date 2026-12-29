@@ -25,8 +25,9 @@ application, ce qui change surtout :
 - le menu s'ouvre tout seul : le `onClick` qui basculait l'état n'est plus
   nécessaire (`isOpen` / `onOpenChange` restent disponibles pour piloter le
   menu) ;
-- les éléments avec une `value` ou un `isChecked` deviennent des
-  `menuitemradio` (ou `menuitemcheckbox`) avec `aria-checked` ;
+- les éléments avec un `isChecked`, ou une `value` quand le menu reçoit
+  `selectedValues`, deviennent des `menuitemradio` (ou `menuitemcheckbox`)
+  avec `aria-checked` ;
 - les classes des lignes changent (`__content`, `__description`).
 
 Le détail est dans `docs/MIGRATION.md` (section « DropdownMenu and menus »)
@@ -52,7 +53,9 @@ Une fonction pure, sans React, qui transforme le tableau `options` en arbre :
 - elle donne à chaque élément une clé unique (`id`, sinon `value`, sinon
   `label`, suffixée en cas de doublon) ;
 - elle décide **où vit la sélection**. Un élément est sélectionnable s'il a
-  une `value` ou un `isChecked`. Si tous les éléments le sont et qu'aucun
+  un `isChecked`, ou une `value` quand le menu reçoit `selectedValues`. Sans
+  `selectedValues`, rien ne peut être coché : une action avec une `value`
+  reste une simple action. Si tous les éléments le sont et qu'aucun
   séparateur ne les coupe, tout le menu forme un seul groupe. Sinon, chaque
   suite d'éléments sélectionnables devient sa propre `Section`, comme
   « Trier par » et « Ordre » dans un même menu : chaque groupe à choix

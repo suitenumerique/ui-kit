@@ -124,6 +124,20 @@ describe("buildMenuModel", () => {
     expect(level.selectedKeys).toEqual(["Date"]);
   });
 
+  it("keeps items with a value as actions without selectedValues", () => {
+    const options = [
+      { label: "Rename", value: "rename" },
+      { label: "More", children: [{ label: "Copy", value: "copy" }] },
+    ];
+
+    const level = buildMenuModel(options);
+    expect(level.selection).toBe("none");
+    expect((level.nodes[1] as MenuModelItem).submenu?.selection).toBe("none");
+
+    // An empty selection is one: nothing is checked yet.
+    expect(buildMenuModel(options, []).selection).toBe("groups");
+  });
+
   it("keeps a menu without selectable item free of selection", () => {
     const level = buildMenuModel([{ label: "Open" }, { label: "Share" }]);
 

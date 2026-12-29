@@ -21,8 +21,9 @@ export type DropdownMenuSelectionMode = "single" | "multiple";
  */
 export type DropdownMenuOption = Omit<MenuItemAction, "children"> & {
   /**
-   * Makes the item selectable. It is checked when listed in `selectedValues`,
-   * and picking it calls `onSelectValue` with this value.
+   * Passed to `onSelectValue` when the item is picked. In a menu with
+   * `selectedValues`, it also makes the item selectable, checked when listed
+   * there: do not give one to the plain actions of such a menu.
    */
   value?: string;
   /** @deprecated Use a `{ type: "separator" }` entry instead. */
@@ -101,7 +102,10 @@ export type DropdownMenuProps = Omit<DropdownMenuRootProps, "children"> &
      */
     children: ReactElement;
     options: DropdownMenuItem[];
-    /** Values of the checked items. */
+    /**
+     * Values of the checked items. It makes the items with a `value`
+     * selectable: pass an empty array when none is checked yet.
+     */
     selectedValues?: string[];
     /** Called with the `value` of the picked item. */
     onSelectValue?: (value: string) => void;

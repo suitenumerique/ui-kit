@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/experimental-ct-react";
 import type { Page } from "@playwright/test";
-import { TestDropdownMenu } from "../helpers/mount-dropdown-menu";
+import {
+  TestActionsWithValue,
+  TestDropdownMenu,
+} from "../helpers/mount-dropdown-menu";
 
 const open = (page: Page) =>
   page.getByRole("button", { name: "Actions" }).click();
@@ -36,6 +39,17 @@ test.describe("DropdownMenu - selection", () => {
       "aria-disabled",
       "true",
     );
+  });
+
+  test("keeps actions with a value as plain items without selectedValues", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<TestActionsWithValue />);
+    await open(page);
+
+    await expect(page.getByRole("menuitem")).toHaveCount(2);
+    await expect(page.getByRole("menuitemradio")).toHaveCount(0);
   });
 
   test("reports the picked value, then runs the item callback", async ({

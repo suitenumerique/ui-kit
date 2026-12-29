@@ -93,10 +93,12 @@ What may need an update:
   control the menu. A leftover toggle is harmless, but a condition in it no
   longer stops the menu from opening: replace `if (canUpdate) setIsOpen(…)`
   with a disabled trigger, or render the menu only when it is allowed.
-- **Roles**: items with a `value` or `isChecked` are `menuitemradio` (or
-  `menuitemcheckbox` with `selectionMode="multiple"`) with `aria-checked`, also
-  in `ContextMenu`. Tests using `getByRole("menuitem")` on them need the new
-  role. Do not give a `value` to plain actions.
+- **Roles**: items with `isChecked`, or with a `value` in a menu with
+  `selectedValues`, are `menuitemradio` (or `menuitemcheckbox` with
+  `selectionMode="multiple"`) with `aria-checked`. Items with `isChecked` are
+  too in `ContextMenu`. Tests using `getByRole("menuitem")` on them need the
+  new role. In a menu with `selectedValues`, do not give a `value` to plain
+  actions.
 - **Markup**: rows use `c__dropdown-menu-item__content` and
   `__description` instead of `__label-container` and `__label-subtext`, and
   the top and bottom messages `c__dropdown-menu__message--top` and `--bottom`;

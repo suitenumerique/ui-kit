@@ -330,6 +330,20 @@ const buildLongItems = (count: number, prefix: string): DropdownMenuItem[] =>
     label: `${prefix} ${index + 1}`,
   }));
 
+/** Actions with a `value` in a menu without `selectedValues`. */
+export const TestActionsWithValue = () => (
+  <CunninghamProvider currentLocale="en-US">
+    <DropdownMenu
+      options={[
+        { label: "Rename", value: "rename" },
+        { label: "Download", value: "download" },
+      ]}
+    >
+      <Button>Actions</Button>
+    </DropdownMenu>
+  </CunninghamProvider>
+);
+
 /** A menu long enough to overflow its popover, opened by an "Open menu" button. */
 export const TestLongDropdownMenu = ({
   itemCount,

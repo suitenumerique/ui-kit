@@ -118,7 +118,7 @@ Since it is a button:
 | `subText` | `string` | Secondary text, announced as the item description |
 | `icon` | `ReactNode` | Decorative icon on the left |
 | `callback` | `() => void` | Called when the item is picked |
-| `value` | `string` | Makes the item selectable, see [Selection](#selection) |
+| `value` | `string` | Makes the item selectable in a menu with `selectedValues`, see [Selection](#selection) |
 | `isChecked` | `boolean` | Makes the item selectable and sets its checked state |
 | `isDisabled` | `boolean` | Keeps the item visible, skips it in keyboard navigation |
 | `isHidden` | `boolean` | Removes the item, along with the separators it leaves orphaned |
@@ -138,9 +138,15 @@ Since it is a button:
 
 ## Selection
 
-Items with a `value` or an `isChecked` flag are selectable. They are checked
-when `isChecked` is true or their `value` is in `selectedValues`, and picking one
-calls `onSelectValue` with its value, then its `callback`.
+Items with an `isChecked` flag are selectable, and so are items with a `value`
+when the menu has `selectedValues`. They are checked when `isChecked` is true or
+their `value` is in `selectedValues`, and picking one calls `onSelectValue` with
+its value, then its `callback`.
+
+Pass `selectedValues={[]}` when nothing is checked yet: without
+`selectedValues`, items with a `value` stay plain actions. In a menu that has
+`selectedValues`, do not give a `value` to plain actions: they would be
+announced as options that are not checked.
 
 Selectable items are exposed as radio items (`selectionMode="single"`, the
 default) or checkbox items (`"multiple"`) with their checked state, so screen
@@ -251,7 +257,7 @@ an update in your code:
 |---|---|
 | `children` wrapped in a `div`, any content | `children` is the trigger element itself (see [Triggers](#triggers)) |
 | `isOpen` required to open, toggled in the trigger `onClick` | The menu opens by itself; `isOpen` / `onOpenChange` stay available to control it. A leftover `onClick` toggle is harmless |
-| Checked items announced as plain menu items | Items with a `value` or `isChecked` are `menuitemradio` / `menuitemcheckbox` with `aria-checked`: tests using `getByRole("menuitem")` on them need the new role |
+| Checked items announced as plain menu items | Items with `isChecked`, or with a `value` in a menu with `selectedValues`, are `menuitemradio` / `menuitemcheckbox` with `aria-checked`: tests using `getByRole("menuitem")` on them need the new role |
 | Row markup `__label-container`, `__label-subtext` | `__content`, `__description` (`MenuItemBody` renders the new markup) |
 | `topMessage` / `bottomMessage` outside the menu | Same props, now the description of the dialog holding the menu |
 | Tab kept focus in the menu | Tab closes the menu |

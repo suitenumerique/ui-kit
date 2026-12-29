@@ -71,10 +71,13 @@ const visibleEntries = (entries: DropdownMenuItem[]) => {
  * Turns the `options` of a DropdownMenu into the tree it renders: visible
  * items with unique keys, their selection state, and the selection scope of
  * each menu level.
+ *
+ * Without `selectedValues`, no `value` can ever be checked: items with one stay
+ * plain actions rather than radio items announced as "not checked".
  */
 export const buildMenuModel = (
   entries: DropdownMenuItem[],
-  selectedValues: string[] = [],
+  selectedValues?: string[],
 ): MenuModelLevel => {
   const usedKeys = new Set<string>();
   const uniqueKey = (base: string) => {
@@ -112,10 +115,12 @@ export const buildMenuModel = (
       kind: "item",
       key,
       option: entry,
-      isSelectable: entry.value !== undefined || entry.isChecked !== undefined,
+      isSelectable:
+        entry.isChecked !== undefined ||
+        (entry.value !== undefined && selectedValues !== undefined),
       isSelected:
         !!entry.isChecked ||
-        (entry.value !== undefined && selectedValues.includes(entry.value)),
+        (entry.value !== undefined && !!selectedValues?.includes(entry.value)),
     };
   });
 

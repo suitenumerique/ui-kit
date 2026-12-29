@@ -4,7 +4,7 @@
 
 **Breaking:** `DropdownMenu` is rebuilt on the React Aria menu button pattern. Its props, `options`, types and `useDropdownMenu` keep their names, but `children` is now the trigger element itself (no wrapping `div`): pass a single element forwarding its `ref` and props to a focusable element with an interactive role, such as `Button`. `children` is typed as a single `ReactElement`, so text, several elements and conditional triggers no longer type-check, and a component passing a `ReactNode` (such as `PropsWithChildren` children) to the menu must type it `ReactElement`. The menu opens by itself; `isOpen` / `onOpenChange` stay available to control it.
 
-**Breaking:** items with a `value` or `isChecked` are exposed as `menuitemradio` (or `menuitemcheckbox` with the new `selectionMode="multiple"`) with `aria-checked`, in `DropdownMenu` and `ContextMenu`. Tests looking them up with the `menuitem` role need the new role.
+**Breaking:** items with `isChecked`, or with a `value` in a menu with `selectedValues`, are exposed as `menuitemradio` (or `menuitemcheckbox` with the new `selectionMode="multiple"`) with `aria-checked`, in `DropdownMenu` and, for `isChecked`, `ContextMenu`. Tests looking them up with the `menuitem` role need the new role.
 
 **Breaking:** menu rows render `c__dropdown-menu-item__content` and `__description` instead of `__label-container` and `__label-subtext`, and menus follow the new look with `dropdown-menu` component tokens. `ContextMenu` uses the `DropdownMenu` rendering, and `Filter` and `SearchFilter` the new row look.
 

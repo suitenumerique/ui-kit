@@ -13,9 +13,9 @@ import { DropdownMenuProps } from "./types";
 /**
  * An accessible menu opened from any trigger element, built on React Aria.
  *
- * Items with a `value` or an `isChecked` flag are exposed as radio items
- * (`selectionMode="single"`) or checkbox items (`"multiple"`); the others stay
- * plain menu items.
+ * Items with an `isChecked` flag, or a `value` when `selectedValues` is given,
+ * are exposed as radio items (`selectionMode="single"`) or checkbox items
+ * (`"multiple"`); the others stay plain menu items.
  *
  * `DropdownMenu.Trigger` is an unstyled trigger to wrap any content in; any
  * other focusable element works too.
