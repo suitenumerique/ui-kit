@@ -123,4 +123,18 @@
   &--direct {
     color: var(--c--contextuals--content--semantic--error--tertiary);
   }
+
+  &--on-brand {
+    color: var(--c--contextuals--content--semantic--brand--on-brand);
+
+    &:is(a, button) {
+      &:hover::before {
+        background-color: var(--c--contextuals--background--semantic--brand--primary-hover);
+      }
+
+      &:focus-visible {
+        outline-color: currentcolor;
+      }
+    }
+  }
 }

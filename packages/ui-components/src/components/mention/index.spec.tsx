@@ -162,6 +162,16 @@ describe("<MentionUser/>", () => {
     );
   });
 
+  it("does not highlight the current user on a brand background", () => {
+    renderMention(
+      <MentionUser fullName="Amandine Salambo" isDirect isOnBrand href="/a" />,
+    );
+
+    const link = screen.getByRole("link", { name: "Amandine Salambo" });
+    expect(link).toHaveClass("c__mention--on-brand");
+    expect(link).not.toHaveClass("c__mention--direct");
+  });
+
   it("replaces the avatar", () => {
     renderMention(
       <MentionUser fullName="Assistant" icon={<b>AI</b>} href="/a" />,

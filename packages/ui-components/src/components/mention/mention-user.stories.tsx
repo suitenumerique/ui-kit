@@ -23,6 +23,24 @@ export const Direct: Story = {
   args: { isDirect: true },
 };
 
+export const OnBrand: Story = {
+  args: { isOnBrand: true },
+  decorators: [
+    (Story) => (
+      <div
+        style={{
+          padding: "8px",
+          borderRadius: "4px",
+          background:
+            "var(--c--contextuals--background--semantic--brand--primary)",
+        }}
+      >
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const Initials: Story = {
   args: { avatarSrc: undefined },
 };
