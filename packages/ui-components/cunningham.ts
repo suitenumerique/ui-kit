@@ -48,8 +48,6 @@ const suiteComponentTokenOverrides = {
       padding: "4px 8px",
     },
     button: {
-      "medium-height": "40px",
-      "medium-text-height": "40px",
       "border-radius": "4px",
       "border-radius--active": "4px",
       "border-radius--focus": "4px",

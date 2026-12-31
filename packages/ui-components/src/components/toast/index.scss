@@ -6,7 +6,7 @@
   --toastify-container-width: var(--c--globals--breakpoints--sm);
 
   width: var(--c--globals--breakpoints--sm);
-  max-width: calc(100vw - var(--c--components--button--small-height));
+  max-width: calc(100vw - var(--c--globals--spacings--lg, 32px));
 }
 
 // Reset the library toast chrome. Scoped under our container so it wins over
@@ -109,11 +109,12 @@
   font-family: var(--c--globals--font--families--base);
   word-break: normal;
 
-  // Keeps a medium button from growing the toast. Wins over `.c__button--medium`
-  // on specificity, so no !important is needed.
+  // Every action has the same height, whatever its size, so that a large button
+  // does not grow the toast. Wins over `.c__button--large` on specificity, so no
+  // !important is needed.
   .c__button {
-    height: var(--c--components--button--small-height);
-    min-height: var(--c--components--button--small-height);
+    height: var(--c--components--toast--action-height);
+    min-height: var(--c--components--toast--action-height);
   }
 
   // A toast raised through the provider is animated by the transition on its
@@ -147,7 +148,7 @@
   // Structure and variant colors come from the shared notification stylesheet.
   .c__notification__content {
     flex: 1;
-    min-height: var(--c--components--button--small-height);
+    min-height: var(--c--components--toast--action-height);
     padding: 0 var(--c--globals--spacings--3xs, 4px);
   }
 
@@ -190,7 +191,7 @@
     right: auto;
     width: min(
       var(--c--globals--breakpoints--sm),
-      calc(100vw - var(--c--components--button--small-height))
+      calc(100vw - var(--c--globals--spacings--lg, 32px))
     );
     transform: translateX(-50%);
   }

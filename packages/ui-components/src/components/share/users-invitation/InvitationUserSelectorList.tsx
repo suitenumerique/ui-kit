@@ -81,7 +81,7 @@ export const InvitationUserSelectorItem = <UserType,>({
       <Button
         variant="tertiary"
         color="neutral"
-        size="nano"
+        size="small"
         onClick={() => onRemoveUser?.(user)}
         icon={<span className="material-icons">close</span>}
       />

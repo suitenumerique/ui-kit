@@ -295,7 +295,7 @@ export const MultipleInConstrainedContainer: Story = {
           { label: "Favoris marqués par l'utilisateur", value: "favorites" },
         ]}
       />
-      <Button size="small">Réinitialiser</Button>
+      <Button size="medium">Réinitialiser</Button>
     </div>
   ),
 };
@@ -331,11 +331,11 @@ export const Controlled: Story = {
           }}
         />
         <div style={{ display: "flex", gap: "1em", marginTop: "1em" }}>
-          <Button size="small" onClick={() => setSelected(null)}>
+          <Button size="medium" onClick={() => setSelected(null)}>
             Reset
           </Button>
           <Button
-            size="small"
+            size="medium"
             onClick={() =>
               setSelected(
                 OPTIONS_CUSTOM[
@@ -420,7 +420,7 @@ export const UpdatedWithDateRange: Story = {
           value={selected}
           onChange={setSelected}
         />
-        <Button size="small" onClick={reset}>
+        <Button size="medium" onClick={reset}>
           Reset
         </Button>
       </div>

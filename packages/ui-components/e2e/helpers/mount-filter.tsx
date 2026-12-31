@@ -54,7 +54,7 @@ export const TestFilter = () => {
           value={selected}
           onChange={setSelected}
         />
-        <Button size="small" onClick={reset}>
+        <Button size="medium" onClick={reset}>
           Reset
         </Button>
       </div>

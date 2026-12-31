@@ -59,7 +59,7 @@ export const CalendarCell = ({ state, date }: CalendarCellProps) => {
         })}
       >
         <Button
-          size="small"
+          size="medium"
           color={isSelected ? "brand" : "neutral"}
           variant={
             (

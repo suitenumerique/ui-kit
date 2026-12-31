@@ -5,7 +5,7 @@ import {
   DropdownMenu,
   DropdownMenuOption,
 } from ":/components/dropdown-menu";
-import { Icon, IconSize } from ":/components/icon";
+import { Icon } from ":/components/icon";
 
 export type LanguagesOption = DropdownMenuOption & {
   shortLabel?: string;
@@ -21,6 +21,9 @@ export type LanguagePickerProps = {
   compact?: boolean;
 };
 
+// The translate icon is part of the label, so the button does not size it.
+const ICON_SIZES = { large: 24, medium: 20, small: 16 };
+
 /**
  * A DropdownMenu specific to languages.
  *
@@ -33,7 +36,7 @@ export type LanguagePickerProps = {
 export const LanguagePicker = ({
   languages,
   onChange,
-  size,
+  size = "large",
   color = "brand",
   variant = "tertiary",
   fullWidth,
@@ -51,18 +54,6 @@ export const LanguagePicker = ({
     setSelectedLanguage(value);
     onChange?.(value);
   };
-
-  const iconSize = useMemo((): IconSize | undefined => {
-    if (!size) return undefined;
-    switch (size) {
-      case "nano":
-        return IconSize.X_SMALL;
-      case "small":
-        return IconSize.SMALL;
-      case "medium":
-        return IconSize.MEDIUM;
-    }
-  }, [size]);
 
   /**
    * Effect to update the selected language when the `languages` prop changes.
@@ -96,7 +87,7 @@ export const LanguagePicker = ({
         variant={variant}
         fullWidth={fullWidth}
       >
-        {!lightMode ? <Icon name="translate" size={iconSize} /> : null}
+        {!lightMode ? <Icon name="translate" size={ICON_SIZES[size]} /> : null}
         <span className="c__language-picker__label">
           {selectedLanguageOption}
         </span>

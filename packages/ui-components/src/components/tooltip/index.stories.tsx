@@ -24,7 +24,7 @@ export const Default = {
   args: {
     children: (
       <Button
-        size="small"
+        size="medium"
         icon={<span className="material-icons">info</span>}
         variant="tertiary"
         color="neutral"
@@ -40,22 +40,22 @@ export const Placements = {
     return (
       <div>
         <Tooltip placement="left" content="Hi there">
-          <Button size="nano" variant="tertiary" color="neutral">
+          <Button size="small" variant="tertiary" color="neutral">
             ⬅️
           </Button>
         </Tooltip>
         <Tooltip placement="bottom" content="Hi there">
-          <Button size="nano" variant="tertiary" color="neutral">
+          <Button size="small" variant="tertiary" color="neutral">
             ⬇️
           </Button>
         </Tooltip>
         <Tooltip placement="top" content="Hi there">
-          <Button size="nano" variant="tertiary" color="neutral">
+          <Button size="small" variant="tertiary" color="neutral">
             ⬆️
           </Button>
         </Tooltip>
         <Tooltip placement="right" content="Hi there">
-          <Button size="nano" variant="tertiary" color="neutral">
+          <Button size="small" variant="tertiary" color="neutral">
             ➡️
           </Button>
         </Tooltip>
@@ -129,7 +129,7 @@ export const WithHtml = {
   args: {
     children: (
       <Button
-        size="small"
+        size="medium"
         icon={<span className="material-icons">info</span>}
         variant="tertiary"
         color="neutral"

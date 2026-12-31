@@ -120,7 +120,7 @@ export const TreeViewItemExample = ({ ...props }: TreeViewItemExampleProps) => {
                     isOpen={isOpen}
                     options={options}
                   >
-                    <Button size="nano" onClick={(e) => handleOpenMenu(e)}>
+                    <Button size="small" onClick={(e) => handleOpenMenu(e)}>
                       Open
                     </Button>
                   </DropdownMenu>

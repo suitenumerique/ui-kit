@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { Button, ButtonProps } from ":/cunningham";
+import { Plus } from ":/components/icon/icons/Plus";
 import { ProConnectButton } from "./ProConnectButton";
 
 // More on how to set up stories at: https://storybook.js.org/docs/writing-stories#default-export
@@ -31,6 +32,7 @@ const variants: ButtonProps["variant"][] = [
   "tertiary",
   "bordered",
 ];
+const sizes = ["large", "medium", "small"] as const;
 // More on writing stories with args: https://storybook.js.org/docs/writing-stories/args
 
 export const All: Story = {
@@ -40,7 +42,7 @@ export const All: Story = {
         {colors.map((color) => (
           <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
             {variants.map((variant) => (
-              <Button variant={variant} color={color} size="medium">
+              <Button variant={variant} color={color} size="large">
                 {variant} {color}
               </Button>
             ))}
@@ -64,7 +66,7 @@ export const Disabled: Story = {
       >
         <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
           {variants.map((variant) => (
-            <Button color="brand" variant={variant} size="medium" disabled>
+            <Button color="brand" variant={variant} size="large" disabled>
               {variant}
             </Button>
           ))}
@@ -97,7 +99,7 @@ export const AllWithIcons: Story = {
                 icon={<span className="material-icons">add</span>}
                 variant={variant}
                 color={color}
-                size="medium"
+                size="large"
               >
                 {variant} {color}
               </Button>
@@ -109,22 +111,42 @@ export const AllWithIcons: Story = {
   },
 };
 
-export const AllWithIconsSmall: Story = {
+export const AllWithIconsSizes: Story = {
   render: () => {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        {colors.map((color) => (
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        {sizes.map((size) => (
+          <div
+            key={size}
+            style={{ display: "flex", alignItems: "center", gap: "1rem" }}
+          >
             {variants.map((variant) => (
               <Button
-                icon={<span className="material-icons">add</span>}
+                key={variant}
+                icon={<Plus />}
                 variant={variant}
-                color={color}
-                size="small"
+                size={size}
               >
-                {variant} {color}
+                {variant} {size}
               </Button>
             ))}
+            <Button
+              icon={<Plus />}
+              iconPosition="right"
+              variant="bordered"
+              size={size}
+            >
+              right icon
+            </Button>
+            <Button
+              icon={<Plus />}
+              variant="bordered"
+              size={size}
+              aria-label="Add"
+            />
+            <Button variant="bordered" size={size}>
+              no icon
+            </Button>
           </div>
         ))}
       </div>

@@ -70,7 +70,7 @@ export const SupportFormAttachments = ({
               type="button"
               color="neutral"
               variant="bordered"
-              size="nano"
+              size="small"
               icon={
                 <span className="material-icons" aria-hidden="true">
                   upload

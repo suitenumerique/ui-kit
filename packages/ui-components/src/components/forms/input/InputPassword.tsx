@@ -24,7 +24,7 @@ export const InputPassword = (props: Omit<InputProps, "rightIcon">) => {
           }
           variant="tertiary"
           color="neutral"
-          size="small"
+          size="medium"
           aria-label={t(
             `components.forms.input.password.${showPassword ? "hide" : "show"}_password`,
           )}

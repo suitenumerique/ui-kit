@@ -79,7 +79,7 @@ export const UploadFileItem = ({
               type="button"
               variant="tertiary"
               color="error"
-              size="nano"
+              size="small"
               className={`${className} c__file-uploader__item__error-trigger`}
               aria-label={file.errorDetails}
               onClick={(event) => event.stopPropagation()}
@@ -117,7 +117,7 @@ export const UploadFileItem = ({
           type="button"
           variant="tertiary"
           color="error"
-          size="nano"
+          size="small"
           className="c__file-uploader__item__action c__file-uploader__item__cancel"
           aria-label={labels.cancel}
           onClick={(e) => {
@@ -135,7 +135,7 @@ export const UploadFileItem = ({
           type="button"
           variant="tertiary"
           color="error"
-          size="nano"
+          size="small"
           className="c__file-uploader__item__action c__file-uploader__item__remove"
           aria-label={`${labels.remove} ${name}`}
           onClick={(e) => {

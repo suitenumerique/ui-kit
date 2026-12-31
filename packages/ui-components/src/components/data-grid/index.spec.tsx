@@ -248,7 +248,7 @@ describe("<DataGrid/>", () => {
                 renderCell: () => (
                   <Button
                     variant="tertiary"
-                    size="small"
+                    size="medium"
                     icon={<span className="material-icons">delete</span>}
                   />
                 ),

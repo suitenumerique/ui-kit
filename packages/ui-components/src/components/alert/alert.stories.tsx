@@ -26,10 +26,10 @@ export const CustomButtons: Story = {
     canClose: true,
     buttons: (
       <div style={{ display: "flex", gap: "0.5rem" }}>
-        <Button color="brand" variant="primary" size="small">
+        <Button color="brand" variant="primary" size="medium">
           Primary
         </Button>
-        <Button color="brand" variant="secondary" size="small">
+        <Button color="brand" variant="secondary" size="medium">
           Secondary
         </Button>
       </div>

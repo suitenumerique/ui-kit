@@ -55,8 +55,8 @@ export const StorageGaugeInformation = ({
             onClick={onMoreInfoClick}
             color="neutral"
             variant="tertiary"
-            size="small"
-            icon={<ArrowUpRight size={IconSize.SMALL} aria-hidden />}
+            size="medium"
+            icon={<ArrowUpRight aria-hidden />}
             iconPosition="right"
           >
             {t("components.storage-gauge.information.more-info")}

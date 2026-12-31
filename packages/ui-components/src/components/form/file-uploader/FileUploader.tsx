@@ -183,7 +183,7 @@ export const FileUploader = ({
               type="button"
               variant="tertiary"
               color="error"
-              size="nano"
+              size="small"
               className="c__file-uploader__button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -228,7 +228,7 @@ export const FileUploader = ({
             type="button"
             variant="tertiary"
             color="neutral"
-            size="nano"
+            size="small"
             className="c__file-uploader__button"
             onClick={(e) => {
               e.stopPropagation();

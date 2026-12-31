@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from "@storybook/react";
-import React from "react";
+import React, { Fragment } from "react";
 import { Button, ButtonProps } from "./index";
 
 const meta: Meta<typeof Button> = {
@@ -9,6 +9,17 @@ const meta: Meta<typeof Button> = {
 
 export default meta;
 type Story = StoryObj<typeof Button>;
+
+const SIZES = ["large", "medium", "small"] as const;
+const VARIANTS = ["primary", "secondary", "tertiary", "bordered"] as const;
+const COLORS = [
+  "brand",
+  "neutral",
+  "info",
+  "success",
+  "warning",
+  "error",
+] as const;
 
 type AllButtonsProps = ButtonProps & {
   color: ButtonProps["color"];
@@ -162,10 +173,18 @@ const BrandBorderedDisabled: Story = {
   },
 };
 
+export const Large: Story = {
+  args: {
+    children: "Primary",
+    variant: "primary",
+  },
+};
+
 export const Medium: Story = {
   args: {
     children: "Primary",
     variant: "primary",
+    size: "medium",
   },
 };
 
@@ -174,14 +193,6 @@ export const Small: Story = {
     children: "Primary",
     variant: "primary",
     size: "small",
-  },
-};
-
-export const Nano: Story = {
-  args: {
-    children: "Primary",
-    variant: "primary",
-    size: "nano",
   },
 };
 
@@ -220,11 +231,53 @@ export const IconRight: Story = {
 };
 
 export const IconOnly: Story = {
-  args: {
-    "aria-label": "Button with only an icon",
-    icon: <span className="material-icons">bolt</span>,
-    variant: "primary",
+  parameters: {
+    docs: {
+      source: {
+        code: `<Button
+  aria-label="Button with only an icon"
+  icon={<span className="material-icons">bolt</span>}
+/>`,
+      },
+    },
   },
+  render: () => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(5, max-content)",
+        alignItems: "center",
+        gap: "1rem 1.5rem",
+      }}
+    >
+      <span />
+      {VARIANTS.map((variant) => (
+        <span key={variant}>{variant}</span>
+      ))}
+      {COLORS.map((color) => (
+        <Fragment key={color}>
+          <span>{color}</span>
+          {VARIANTS.map((variant) => (
+            <div
+              key={variant}
+              style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
+            >
+              {SIZES.map((size) => (
+                <Button
+                  key={size}
+                  aria-label={`${size} ${variant} ${color}`}
+                  icon={<span className="material-icons">bolt</span>}
+                  size={size}
+                  variant={variant}
+                  color={color}
+                />
+              ))}
+            </div>
+          ))}
+        </Fragment>
+      ))}
+    </div>
+  ),
 };
 
 export const AsLink: Story = {

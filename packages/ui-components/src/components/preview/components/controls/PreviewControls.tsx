@@ -64,7 +64,7 @@ export const PlayerPreviewControls = ({
         variant="tertiary"
         color="neutral"
         onClick={togglePlay}
-        size="small"
+        size="medium"
         aria-label={t(
           isPlaying
             ? "components.filePreview.actions.pause"
@@ -77,7 +77,7 @@ export const PlayerPreviewControls = ({
         variant="tertiary"
         color="neutral"
         onClick={rewind10Seconds}
-        size="small"
+        size="medium"
         aria-label={t("components.filePreview.actions.rewind10")}
         icon={<FastBackward aria-hidden />}
       />
@@ -85,7 +85,7 @@ export const PlayerPreviewControls = ({
         variant="tertiary"
         color="neutral"
         onClick={forward10Seconds}
-        size="small"
+        size="medium"
         aria-label={t("components.filePreview.actions.forward10")}
         icon={<FastForward aria-hidden />}
       />
@@ -107,7 +107,7 @@ export const PlayerPreviewControls = ({
             color="neutral"
             onClick={toggleFullscreen}
             className="suite-preview-controls__btn"
-            size="small"
+            size="medium"
             aria-label={t(
               isFullscreen
                 ? "components.filePreview.actions.exitFullscreen"

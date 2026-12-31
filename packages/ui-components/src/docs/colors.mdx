@@ -40,6 +40,21 @@ Use `.clr-content-{semantic-path}` for semantic content colors:
 
 <Canvas sourceState="none" of={Stories.TextColors} />
 
+### Palette content colors
+
+Each contextual palette (`brand`, `red`, `orange`, `brown`, `yellow`, `green`,
+`blue-1`, `blue-2`, `purple`, `pink` and `gray`) has two content shades, exposed
+as `.clr-content-palette-{palette}-{shade}`:
+
+- `primary` is the high-contrast shade. Use it for text placed on the tinted
+  `background.palette.{palette}.tertiary` of the same palette, such as a tag.
+- `secondary` is the mid-tone shade, for icons and decorative content.
+
+`secondary` is the color that `primary` had before `ui-tokens` 4: use it instead of
+`primary` to keep the former color.
+
+<Canvas sourceState="none" of={Stories.PaletteContent} />
+
 The following examples combine background and content tokens that remain
 readable together across themes.
 

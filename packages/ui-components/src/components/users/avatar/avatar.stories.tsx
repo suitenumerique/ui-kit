@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { UserAvatar } from "./UserAvatar";
 import { AVATAR_COLORS } from "./utils";
+import picture from "./avatar-example.svg";
 
 // More on how to set up stories at: https://storybook.js.org/docs/writing-stories#default-export
 const meta = {
@@ -59,6 +60,14 @@ export const Medium: Story = {
 export const Large: Story = {
   args: {
     fullName: "Albert Einstein",
+    size: "large",
+  },
+};
+
+export const WithPicture: Story = {
+  args: {
+    fullName: "Amandine Salambo",
+    src: picture,
     size: "large",
   },
 };

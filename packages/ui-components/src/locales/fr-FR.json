@@ -368,6 +368,10 @@
       "region": "Annonce",
       "close": "Fermer",
       "newWindow": "(ouvre une nouvelle fenêtre)"
+    },
+    "mention": {
+      "noAccess": "Accès non autorisé",
+      "notFound": "Supprimé ou introuvable"
     }
   }
 }

@@ -34,7 +34,7 @@ export function PdfControls({
         color="neutral"
         onClick={onToggleSidebar}
         aria-label={t("components.filePreview.actions.toggleSidebar")}
-        size="small"
+        size="medium"
         icon={<LeftSidebarIcon aria-hidden />}
       />
       <div className="file-preview__controls__separator" />

@@ -42,11 +42,23 @@ The button can be set to full width. You can use the `fullWidth` prop to do so.
 
 ## Size
 
-You can adjust the size of the button by using the `size` prop. Default value is `medium`.
+You can adjust the size of the button by using the `size` prop. Default value is `large`.
 
+| Size     | Height | Label | Icon |
+| -------- | ------ | ----- | ---- |
+| `large`  | 40px   | 16px  | 24px |
+| `medium` | 28px   | 14px  | 20px |
+| `small`  | 24px   | 12px  | 16px |
+
+<Canvas sourceState="shown" of={Stories.Large}/>
 <Canvas sourceState="shown" of={Stories.Medium}/>
 <Canvas sourceState="shown" of={Stories.Small}/>
-<Canvas sourceState="shown" of={Stories.Nano}/>
+
+The SVG icons of the kit and the material icons take the size of the button. Give
+an SVG icon its own `size` only when it must differ.
+
+These names replace `medium` (40px), `small` (32px) and `nano` (24px): see
+[Button sizes](?path=/docs/migrating-button-sizes--docs) to migrate them.
 
 ## Props
 
@@ -58,12 +70,15 @@ You can use all the props of the native html `<button>` element props plus the f
 
 Here a the custom design tokens defined by the button.
 
-| Token        	| Description                 	|
-|---------------	|-----------------------------	|
-| border-radius 	| Border radius of the button 	|
-| height        	| Height of the button        	|
-| font-size     	| Font size of the label      	|
-| font-weight   	| Font weight of the label    	|
+`{size}` is `large`, `medium` or `small`.
+
+| Token                   | Description                 |
+| ----------------------- | --------------------------- |
+| `border-radius`         | Border radius of the button |
+| `{size}-height`         | Height of the button        |
+| `{size}-font-size`      | Font size of the label      |
+| `{size}-icon-font-size` | Size of the icon            |
+| `font-weight`           | Font weight of the label    |
 
 ## Do's and don'ts
 
@@ -74,7 +89,7 @@ The primary button should not be used for a secondary action.
 
 <img src="components/Button/resources/dd_1.svg"/>
 
-### Size of icons in a primary MD button
+### Size of icons in a primary large button
 
 When you go to change the icon in the properties by browsing the icon library, you must choose only icons a size of 24x24px
 to respect the size of the container

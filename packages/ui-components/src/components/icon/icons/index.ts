@@ -209,6 +209,7 @@ export { Globe } from "./Globe";
 export { Globe2 } from "./Globe2";
 export { GlobeLock } from "./GlobeLock";
 export { Grip } from "./Grip";
+export { Grist } from "./Grist";
 export { Hand } from "./Hand";
 export { HandTap } from "./HandTap";
 export { HandsClap } from "./HandsClap";

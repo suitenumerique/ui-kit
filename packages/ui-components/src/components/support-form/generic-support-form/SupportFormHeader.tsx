@@ -34,7 +34,7 @@ export const SupportFormHeader = ({
       className="c__generic-support-form__close"
       color="neutral"
       variant="tertiary"
-      size="small"
+      size="medium"
       icon={
         <span className="material-icons" aria-hidden="true">
           close

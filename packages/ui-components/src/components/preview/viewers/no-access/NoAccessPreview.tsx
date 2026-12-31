@@ -60,7 +60,7 @@ export const NoAccessPreview = ({
             <div className="file-preview-no-access__actions">
               {!hideCloseButton && (
                 <Button
-                  size="nano"
+                  size="small"
                   variant="secondary"
                   color="neutral"
                   onClick={onClose}
@@ -70,7 +70,7 @@ export const NoAccessPreview = ({
               )}
               {onRequestAccess && (
                 <Button
-                  size="nano"
+                  size="small"
                   variant="secondary"
                   color="brand"
                   icon={isSending ? <Spinner size="sm" /> : <BubbleText size={16} />}

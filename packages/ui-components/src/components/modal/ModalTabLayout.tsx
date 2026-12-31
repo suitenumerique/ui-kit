@@ -160,7 +160,7 @@ export const ModalTabLayout = ({
                 icon={<CloseIcon />}
                 variant="tertiary"
                 color="neutral"
-                size="small"
+                size="medium"
                 aria-label={closeLabel}
                 onClick={props.onClose}
               />
@@ -234,7 +234,7 @@ export const ModalTabLayout = ({
                   icon={<CloseIcon />}
                   variant="tertiary"
                   color="neutral"
-                  size="small"
+                  size="medium"
                   aria-label={closeLabel}
                   onClick={props.onClose}
                 />

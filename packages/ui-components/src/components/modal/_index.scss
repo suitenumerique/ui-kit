@@ -176,7 +176,7 @@
       right: calc(var(--c--globals--spacings--2xs) - var(--padding));
       top: calc(var(--c--globals--spacings--2xs) - var(--padding));
       padding: 0;
-      // Beats `.c__button--small.c__button--icon-only`, which sets the width.
+      // Beats `.c__button--medium.c__button--icon-only`, which sets the width.
       width: var(--c--components--modal--close-button-size) !important;
       height: var(--c--components--modal--close-button-size);
     }

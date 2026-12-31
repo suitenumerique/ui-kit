@@ -18,7 +18,7 @@ export const AlertAdditionalExpandable = (props: AlertProps) => {
     <Button
       color={props.type}
       variant="tertiary"
-      size="nano"
+      size="small"
       aria-label={
         expanded
           ? t("components.alert.shrink_aria_label")

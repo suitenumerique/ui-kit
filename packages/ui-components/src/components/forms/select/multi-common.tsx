@@ -107,7 +107,7 @@ export const SelectMultiAux = ({ children, ...props }: SelectMultiAuxProps) => {
               <Button
                 variant="tertiary"
                 color="neutral"
-                size="nano"
+                size="small"
                 aria-label={t(
                   "components.forms.select.clear_all_button_aria_label",
                 )}
@@ -129,7 +129,7 @@ export const SelectMultiAux = ({ children, ...props }: SelectMultiAuxProps) => {
         <Button
           variant="tertiary"
           color="neutral"
-          size="nano"
+          size="small"
           className="c__select__inner__actions__open"
           icon={
             <span

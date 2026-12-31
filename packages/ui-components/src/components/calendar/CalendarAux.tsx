@@ -305,7 +305,7 @@ const CalendarAux = ({
               className="c__calendar__wrapper__header__selects__dropdown"
               color="neutral"
               variant="bordered"
-              size="nano"
+              size="small"
               iconPosition="right"
               icon={<span className="material-icons">arrow_drop_down</span>}
               type="button"
@@ -317,7 +317,7 @@ const CalendarAux = ({
               className="c__calendar__wrapper__header__selects__dropdown"
               color="neutral"
               variant="bordered"
-              size="nano"
+              size="small"
               iconPosition="right"
               icon={<span className="material-icons">arrow_drop_down</span>}
               type="button"
@@ -332,7 +332,7 @@ const CalendarAux = ({
             <Button
               color="neutral"
               variant="tertiary"
-              size="nano"
+              size="small"
               icon={<span className="material-icons">navigate_before</span>}
               {...{
                 ...prevButtonOtherProps,
@@ -347,7 +347,7 @@ const CalendarAux = ({
             <Button
               color="neutral"
               variant="tertiary"
-              size="nano"
+              size="small"
               icon={<span className="material-icons">navigate_next</span>}
               type="button"
               {...{
@@ -369,7 +369,7 @@ const CalendarAux = ({
                 <Button
                   color="brand"
                   variant="tertiary"
-                  size="nano"
+                  size="small"
                   onClick={onReset}
                   type="button"
                 >
@@ -382,7 +382,7 @@ const CalendarAux = ({
                 <Button
                   color="brand"
                   variant="bordered"
-                  size="nano"
+                  size="small"
                   onClick={onCancel}
                   type="button"
                 >
@@ -393,7 +393,7 @@ const CalendarAux = ({
                 <Button
                   color="brand"
                   variant="primary"
-                  size="nano"
+                  size="small"
                   onClick={() => {
                     const value =
                       "value" in state ? (state as CalendarState).value : null;
